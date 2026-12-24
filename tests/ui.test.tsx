@@ -572,6 +572,28 @@ describe("records page", () => {
   });
 });
 
+describe("session reset", () => {
+  it("restarts the current round from the HUD reset icon", async () => {
+    render(<App />);
+    await clickButton("map-mirage");
+
+    const mirage = getMapById("mirage")!;
+    const target = mirage.callouts.find((callout) => callout.name === screen.getByTestId("prompt-name").textContent)!;
+    const point = pointInside(target);
+    await act(async () => {
+      clickMapAt(point.x, point.y);
+    });
+    expect(screen.getByText("In the zone")).toBeInTheDocument();
+    expect(scoreValue()).toBe("1");
+
+    await clickButton("reset-button");
+    expect(scoreValue()).toBe("0");
+    expect(questionText()).toBe("Question 1 / 10");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByTestId("prompt-name")).toBeInTheDocument();
+  });
+});
+
 describe("map board tone", () => {
   it("toggles the map preview between light and dark from the main page", async () => {
     render(<App />);

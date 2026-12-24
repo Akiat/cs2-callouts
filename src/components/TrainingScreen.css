@@ -129,6 +129,37 @@
   color: var(--muted);
 }
 
+.hud-reset-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+
+.hud-reset-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hud-reset-button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .map-board {
   position: relative;
   flex: none;
@@ -778,6 +809,17 @@
     padding: 5px 8px 0;
     border-radius: 8px;
     font-size: 11px;
+  }
+
+  .hud-reset-button {
+    width: 29px;
+    height: 29px;
+    border-radius: 8px;
+  }
+
+  .hud-reset-button svg {
+    width: 14px;
+    height: 14px;
   }
 
   .map-board {

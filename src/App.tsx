@@ -326,6 +326,35 @@ export default function App() {
     setExplore((prev) => (prev ? { ...prev, result: null } : prev));
   }
 
+  function resetSession() {
+    if (view !== "training") return;
+    setNextLocked(false);
+    clearLockTimer();
+
+    if (mode === "mastery") {
+      const current = persisted.activeMastery;
+      if (!current) return;
+      const map = getMapById(current.mapId);
+      if (!map) return;
+      if (!window.confirm(translate(language, "training.resetMasteryConfirm"))) return;
+      const first = selectMasteryQuestion(map, current.direction, new Set(), null);
+      setPersisted((prev) => ({
+        ...prev,
+        activeMastery: createEmptyMasterySnapshot(current.mapId, current.direction, first),
+      }));
+      return;
+    }
+
+    if (mode === "explore") {
+      setExplore((prev) => (prev ? { ...prev, result: null, history: [] } : prev));
+      return;
+    }
+
+    if (fixed) {
+      startMode(fixed.mode, fixed.mapId, direction);
+    }
+  }
+
   function goSelect() {
     setMenuOpen(false);
     setView("select");
@@ -617,6 +646,7 @@ export default function App() {
             onMasteryNext={nextMastery}
             onExplorePoint={explorePoint}
             onExploreClear={exploreClear}
+            onReset={resetSession}
           />
         )}
 
