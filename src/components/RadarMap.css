@@ -195,43 +195,47 @@
 }
 
 html[data-map-board="light"] .zone-hover {
-  fill: rgba(14, 107, 115, 0.24);
-  stroke: #0e6b73;
-  filter: drop-shadow(0 0 4px rgba(14, 107, 115, 0.45));
+  fill: rgba(6, 182, 212, 0.26);
+  stroke: #0891b2;
+  filter: drop-shadow(0 0 5px rgba(6, 182, 212, 0.6));
 }
 
 html[data-map-board="light"] .zone-hover-secondary {
-  fill: rgba(14, 107, 115, 0.08);
-  stroke: rgba(14, 107, 115, 0.65);
+  fill: rgba(6, 182, 212, 0.1);
+  stroke: rgba(8, 145, 178, 0.8);
 }
 
 html[data-map-board="light"] .zone-target {
-  fill: rgba(14, 107, 115, 0.34);
-  stroke: #0b5f66;
-  filter: drop-shadow(0 0 6px rgba(14, 107, 115, 0.45));
+  fill: rgba(6, 182, 212, 0.46);
+  stroke: #0891b2;
+  stroke-width: 5px;
+  filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.75));
 }
 
 html[data-map-board="light"] .zone-correct,
 html[data-map-board="light"] .zone-clicked.is-good {
-  fill: rgba(21, 122, 73, 0.36);
-  stroke: #0a6437;
-  filter: drop-shadow(0 0 6px rgba(21, 122, 73, 0.4));
+  fill: rgba(34, 197, 94, 0.46);
+  stroke: #16a34a;
+  stroke-width: 4.5px;
+  filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.7));
 }
 
 html[data-map-board="light"] .zone-clicked.is-miss {
-  fill: rgba(190, 48, 37, 0.36);
-  stroke: #a52a1f;
-  filter: drop-shadow(0 0 6px rgba(178, 58, 45, 0.42));
+  fill: rgba(239, 68, 68, 0.48);
+  stroke: #dc2626;
+  stroke-width: 4.5px;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.7));
 }
 
 html[data-map-board="light"] .zone-explore {
-  fill: rgba(184, 97, 27, 0.36);
-  stroke: #9a4e13;
-  filter: drop-shadow(0 0 6px rgba(184, 97, 27, 0.4));
+  fill: rgba(245, 158, 11, 0.48);
+  stroke: #d97706;
+  stroke-width: 4.5px;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.7));
 }
 
 html[data-map-board="light"] .distance-line {
-  stroke: #9a4e13;
+  stroke: #d97706;
 }
 
 @media (max-width: 820px) {

@@ -15,6 +15,11 @@ const expectedCounts = {
   overpass: 46,
 };
 const enrichmentMaps = new Set(["mirage", "inferno", "nuke", "ancient", "anubis", "dust2", "train", "cache", "overpass"]);
+const legacyIds = new Map([
+  ["mirage:Firebox", "mirage-triple"],
+  ["mirage:Ninja", "mirage-firebox"],
+  ["mirage:Second Ninja", "mirage-ninja"],
+]);
 const errors = [];
 const files = readdirSync(join(root, "src/data/maps"))
   .filter((name) => name.endsWith(".ts") && name !== "index.ts")
@@ -109,7 +114,10 @@ for (const file of files) {
     if (bounds.left < -1 || bounds.top < -1 || bounds.right > 100.5 || bounds.bottom > 100.5) {
       errors.push(`${map.id}/${callout.name}: zone outside map bounds ${JSON.stringify(bounds)}`);
     }
-    if (callout.id !== `${map.id}-${normalize(callout.name).replace(/\s+/g, "-")}`) {
+    const expectedId =
+      legacyIds.get(`${map.id}:${callout.name}`) ??
+      `${map.id}-${normalize(callout.name).replace(/\s+/g, "-")}`;
+    if (callout.id !== expectedId) {
       errors.push(`${map.id}/${callout.name}: stable id does not match slug (${callout.id})`);
     }
     if (enrichmentMaps.has(map.id)) {
