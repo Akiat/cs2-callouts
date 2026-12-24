@@ -2,6 +2,8 @@
 
 Offline-ready Counter-Strike 2 callout trainer with Classic, Reverse, Mastery and Explore modes. The interface is in English by default, with a French toggle in the header. It stores progress in `localStorage`, has no backend and installs as a PWA.
 
+![CS2 Callouts Trainer home screen](docs/screenshot.png)
+
 ## Content
 
 The app ships 9 maps and 453 callouts: Mirage (53), Inferno (67), Nuke (41), Ancient (39), Anubis (48), Dust 2 (52), Train (54), Cache (53) and Overpass (46).
