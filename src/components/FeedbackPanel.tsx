@@ -53,16 +53,16 @@ export function FeedbackPanel({
         <div className="feedback-row is-good">
           <div className="feedback-row-label">{t("feedback.correctAnswer")}</div>
           <div className="feedback-row-name">{targetName}</div>
-          {targetDescription && <p className="feedback-row-desc">{targetDescription}</p>}
-          {matchedAlias && (
-            <p className="feedback-alias feedback-alias-accepted">
-              {t("feedback.acceptedAlias", { alias: matchedAlias })}
+          {targetAliases.length > 0 && (
+            <p className="feedback-aliases">
+              <span>{t("training.aliasesLabel")}</span> {targetAliases.join(", ")}
             </p>
           )}
-          {targetAliases.length > 0 && (
-            <div className="feedback-alias">
-              <span>{t("training.aliasesLabel")}</span> {targetAliases.join(", ")}
-            </div>
+          {targetDescription && <p className="feedback-row-desc">{targetDescription}</p>}
+          {matchedAlias && (
+            <p className="feedback-alias-accepted">
+              {t("feedback.acceptedAlias", { alias: matchedAlias })}
+            </p>
           )}
         </div>
 
@@ -76,12 +76,12 @@ export function FeedbackPanel({
             ) : clickedName ? (
               <>
                 <div className="feedback-row-name">{clickedName}</div>
-                {clickedDescription && <p className="feedback-row-desc">{clickedDescription}</p>}
                 {clickedAliases.length > 0 && (
-                  <div className="feedback-alias">
+                  <p className="feedback-aliases">
                     <span>{t("training.aliasesLabel")}</span> {clickedAliases.join(", ")}
-                  </div>
+                  </p>
                 )}
+                {clickedDescription && <p className="feedback-row-desc">{clickedDescription}</p>}
               </>
             ) : (
               <p className="feedback-row-desc">{t("feedback.clickedOutside")}</p>

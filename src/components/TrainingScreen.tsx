@@ -254,13 +254,13 @@ export function TrainingScreen(props: TrainingScreenProps) {
                 ) : (
                   <strong className="result-name is-empty">{t("training.noCallout")}</strong>
                 )}
-                {explorePrimary?.description?.[lang] && (
-                  <p className="result-description">{explorePrimary.description[lang]}</p>
-                )}
                 {explorePrimary && explorePrimary.aliases.length > 0 && (
                   <p className="result-aliases">
                     <span>{t("training.aliasesLabel")}</span> {explorePrimary.aliases.join(", ")}
                   </p>
+                )}
+                {explorePrimary?.description?.[lang] && (
+                  <p className="result-description">{explorePrimary.description[lang]}</p>
                 )}
               </div>
             ) : (
