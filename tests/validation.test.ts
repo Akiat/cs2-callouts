@@ -65,4 +65,57 @@ describe("text answer validation", () => {
     expect(validateTextAnswer(mixed, "Control").correct).toBe(true);
     expect(validateTextAnswer(mixed, "Showers Control").correct).toBe(true);
   });
+
+  it("accepts the shared Pit alias on Inferno Broken", () => {
+    const inferno = getMapById("inferno")!;
+    const broken = inferno.callouts.find((callout) => callout.name === "Broken")!;
+    expect(validateTextAnswer(broken, "pit").correct).toBe(true);
+    expect(validateTextAnswer(broken, "cemetery").correct).toBe(true);
+
+    const pit = inferno.callouts.find((callout) => callout.name === "Pit")!;
+    expect(validateTextAnswer(pit, "pit").correct).toBe(true);
+  });
+});
+
+describe("tolerant answer matching", () => {
+  it("ignores missing spaces and apostrophes in compound names", () => {
+    const mirage = getMapById("mirage")!;
+    const catwalk = mirage.callouts.find((callout) => callout.name === "Catwalk")!;
+    expect(validateTextAnswer(catwalk, "cat walk").correct).toBe(true);
+
+    const cache = getMapById("cache")!;
+    const sandbags = cache.callouts.find((callout) => callout.name === "Sandbags")!;
+    expect(validateTextAnswer(sandbags, "sand bags").correct).toBe(true);
+
+    const ancient = getMapById("ancient")!;
+    const snipersNest = ancient.callouts.find((callout) => callout.name === "Snipers Nest")!;
+    expect(validateTextAnswer(snipersNest, "sniper's nest").correct).toBe(true);
+  });
+
+  it("tolerates singular and plural forms", () => {
+    const mirage = getMapById("mirage")!;
+    const stairs = mirage.callouts.find((callout) => callout.name === "Stairs")!;
+    expect(validateTextAnswer(stairs, "stair").correct).toBe(true);
+    expect(validateTextAnswer(stairs, "stairs").correct).toBe(true);
+
+    const train = getMapById("train")!;
+    const ebox = train.callouts.find((callout) => callout.name === "Ebox")!;
+    expect(validateTextAnswer(ebox, "E Box").correct).toBe(true);
+  });
+
+  it("tolerates a small typo without accepting another real callout", () => {
+    const mirage = getMapById("mirage")!;
+    const catwalk = mirage.callouts.find((callout) => callout.name === "Catwalk")!;
+    expect(validateTextAnswer(catwalk, "catwak", mirage.callouts).correct).toBe(true);
+
+    const dust2 = getMapById("dust2")!;
+    const close = dust2.callouts.find((callout) => callout.name === "Close")!;
+    const closet = dust2.callouts.find((callout) => callout.name === "B Closet")!;
+    expect(validateTextAnswer(close, "closet", dust2.callouts).correct).toBe(false);
+    expect(validateTextAnswer(closet, "closet", dust2.callouts).correct).toBe(true);
+
+    const overpass = getMapById("overpass")!;
+    const van = overpass.callouts.find((callout) => callout.name === "Van")!;
+    expect(validateTextAnswer(van, "tracks", overpass.callouts).correct).toBe(false);
+  });
 });

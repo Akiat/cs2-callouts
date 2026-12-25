@@ -17,7 +17,7 @@ export function evaluateAnswer(
   if (answer.kind === "point") {
     correct = validateClickAnswer(callout, answer.point);
   } else if (answer.kind === "text") {
-    const validation = validateTextAnswer(callout, answer.text);
+    const validation = validateTextAnswer(callout, answer.text, map.callouts);
     correct = validation.correct;
     matchedAlias = validation.matchedAlias;
   }

@@ -19,7 +19,10 @@ const legacyIds = new Map([
   ["mirage:Firebox", "mirage-triple"],
   ["mirage:Ninja", "mirage-firebox"],
   ["mirage:Second Ninja", "mirage-ninja"],
+  ["inferno:Broken", "inferno-cemetery"],
 ]);
+// Broken is a sub-spot inside Pit, so both names are accepted when either is asked.
+const sharedCanonicalAliases = new Map([["inferno:Broken", new Set(["pit"])]]);
 const errors = [];
 const files = readdirSync(join(root, "src/data/maps"))
   .filter((name) => name.endsWith(".ts") && name !== "index.ts")
@@ -132,7 +135,10 @@ for (const file of files) {
       if (normalized === normalize(callout.name)) continue;
       const canonicalOwner = canonical.get(normalized);
       if (canonicalOwner && canonicalOwner !== callout.id) {
-        errors.push(`${map.id}/${callout.name}: alias "${alias}" collides with canonical ${canonicalOwner}`);
+        const shared = sharedCanonicalAliases.get(`${map.id}:${callout.name}`)?.has(normalized);
+        if (!shared) {
+          errors.push(`${map.id}/${callout.name}: alias "${alias}" collides with canonical ${canonicalOwner}`);
+        }
       }
       const aliasOwner = aliasOwners.get(normalized);
       if (aliasOwner && aliasOwner !== callout.id) {
@@ -148,7 +154,10 @@ for (const file of files) {
       if (normalized === normalize(callout.name)) continue;
       const owner = canonical.get(normalized);
       if (owner && owner !== callout.id) {
-        errors.push(`${map.id}/${callout.name}: alias "${alias}" collides with ${owner}`);
+        const shared = sharedCanonicalAliases.get(`${map.id}:${callout.name}`)?.has(normalized);
+        if (!shared) {
+          errors.push(`${map.id}/${callout.name}: alias "${alias}" collides with ${owner}`);
+        }
       }
     }
   }
