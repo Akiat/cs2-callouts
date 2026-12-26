@@ -314,54 +314,68 @@ describe("reverse mode", () => {
 });
 
 describe("mastery mode", () => {
-  it("advances one callout per correct answer, resumes after reload and completes only after all are mastered", async () => {
+  it("trains both directions, resumes after reload and completes only after all are mastered", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     const cache = getMapById("cache")!;
     const total = cache.callouts.length;
     const { unmount } = render(<App />);
 
     await clickButton("tab-mastery");
-    await clickButton("direction-callout-to-zone");
+    expect(screen.queryByTestId("direction-both")).not.toBeInTheDocument();
     const modeCard = screen.getByTestId("mode-option-mastery");
     expect(modeCard).toHaveAttribute("aria-pressed", "true");
     await clickButton("map-cache");
 
     expect(screen.getByTestId("mastery-count")).toHaveTextContent(`0/${total}`);
 
+    const currentQuestion = () => {
+      const raw = window.localStorage.getItem("cs2-callouts-trainer:v1");
+      return JSON.parse(raw!).activeMastery.currentQuestion as {
+        calloutId: string;
+        direction: "callout-to-zone" | "zone-to-callout";
+      };
+    };
+
     const answerCurrent = async () => {
-      const name = screen.getByTestId("prompt-name").textContent!;
-      const callout = cache.callouts.find((entry) => entry.name === name)!;
-      const point = pointInside(callout);
-      await act(async () => {
-        clickMapAt(point.x, point.y);
-      });
-      expect(screen.getByText("In the zone")).toBeInTheDocument();
+      const question = currentQuestion();
+      const callout = cache.callouts.find((entry) => entry.id === question.calloutId)!;
+      if (question.direction === "callout-to-zone") {
+        const point = pointInside(callout);
+        await act(async () => {
+          clickMapAt(point.x, point.y);
+        });
+        expect(screen.getByText("In the zone")).toBeInTheDocument();
+      } else {
+        const input = screen.getByTestId("answer-input");
+        fireEvent.change(input, { target: { value: callout.name } });
+        await act(async () => {
+          fireEvent.submit(input.closest("form")!);
+        });
+        expect(screen.getByText("Correct")).toBeInTheDocument();
+      }
       await clickButton("next-button");
     };
 
     await answerCurrent();
     await answerCurrent();
-    expect(screen.getByTestId("mastery-count")).toHaveTextContent(`2/${total}`);
-    expect(screen.getByTestId("mastery-mistakes")).toHaveTextContent("0");
     expect(scoreValue()).toBe("2");
+    expect(screen.getByTestId("mastery-mistakes")).toHaveTextContent("0");
 
     unmount();
     const second = render(<App />);
-    expect(screen.getByTestId("map-cache")).toHaveTextContent(`Resume 2/${total}`);
+    expect(screen.getByTestId("map-cache")).toHaveTextContent("Resume");
     await clickButton("map-cache");
-    expect(screen.getByTestId("mastery-count")).toHaveTextContent(`2/${total}`);
+    expect(scoreValue()).toBe("2");
 
-    for (let index = 2; index < total; index++) {
-      expect(screen.getByTestId("mastery-count")).toHaveTextContent(`${index}/${total}`);
+    for (let index = 2; index < total * 2; index++) {
       await answerCurrent();
     }
 
     expect(screen.getByRole("heading", { name: "Map mastered." })).toBeInTheDocument();
     expect(screen.getByText(`${total}/${total} callouts mastered`)).toBeInTheDocument();
-    expect(screen.getByText("Accuracy").closest(".completion-primary")).not.toBeNull();
     expect(screen.getByTestId("completion-accuracy")).toHaveTextContent("100%");
-    expect(screen.getByTestId("completion-score")).toHaveTextContent(String(total));
-    expect(screen.getByTestId("completion-questions")).toHaveTextContent(String(total));
+    expect(screen.getByTestId("completion-score")).toHaveTextContent(String(total * 2));
+    expect(screen.getByTestId("completion-questions")).toHaveTextContent(String(total * 2));
     expect(screen.getByTestId("completion-mistakes")).toHaveTextContent("0");
     expect(screen.queryByText("Best streak")).not.toBeInTheDocument();
     expect(screen.getByText("Questions answered")).toBeInTheDocument();

@@ -1,11 +1,5 @@
 import type { MasteryProgress } from "../domain/mastery";
-import type {
-  Evaluation,
-  MasteryDirection,
-  Question,
-  SessionStats,
-  TrainingMode,
-} from "../domain/types";
+import type { Evaluation, Question, SessionStats, TrainingMode } from "../domain/types";
 
 export type View = "select" | "training" | "complete" | "records";
 
@@ -22,7 +16,6 @@ export interface FixedSession {
 export interface CompleteSummary {
   mode: Exclude<TrainingMode, "explore">;
   mapId: string;
-  direction: MasteryDirection;
   stats: SessionStats;
   mastery?: MasteryProgress;
 }

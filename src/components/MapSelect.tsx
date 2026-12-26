@@ -2,17 +2,15 @@ import { useState } from "react";
 import { getMapById, maps, radarUrl } from "../data/maps";
 import { masteryProgress } from "../domain/mastery";
 import { getMapRecords, type MapBoardTone, type PersistedState, type QuestionCount } from "../domain/persistence";
-import type { MasteryDirection, TrainingMode } from "../domain/types";
+import type { TrainingMode } from "../domain/types";
 import { useI18n } from "../i18n";
 import "./MapSelect.css";
 
 interface MapSelectProps {
   mode: TrainingMode;
-  direction: MasteryDirection;
   persisted: PersistedState;
   mapBoard: MapBoardTone;
   onModeChange: (mode: TrainingMode) => void;
-  onDirectionChange: (direction: MasteryDirection) => void;
   onMapBoardChange: (tone: MapBoardTone) => void;
   onQuestionCountChange: (mode: "classic" | "reverse", count: QuestionCount) => void;
   onSelectMap: (mapId: string) => void;
@@ -25,19 +23,11 @@ const MODE_OPTIONS: Array<{ id: TrainingMode; index: string }> = [
   { id: "explore", index: "04" },
 ];
 
-const DIRECTION_OPTIONS: Array<{ id: MasteryDirection; labelKey: string; hintKey: string }> = [
-  { id: "both", labelKey: "select.direction.both", hintKey: "select.direction.bothHint" },
-  { id: "callout-to-zone", labelKey: "select.direction.c2z", hintKey: "select.direction.c2zHint" },
-  { id: "zone-to-callout", labelKey: "select.direction.z2c", hintKey: "select.direction.z2cHint" },
-];
-
 export function MapSelect({
   mode,
-  direction,
   persisted,
   mapBoard,
   onModeChange,
-  onDirectionChange,
   onMapBoardChange,
   onQuestionCountChange,
   onSelectMap,
@@ -47,7 +37,7 @@ export function MapSelect({
   const activeMap = active ? getMapById(active.mapId) : undefined;
   const activeProgress =
     active && activeMap
-      ? masteryProgress(activeMap, active.direction, new Set(active.masteredKeys))
+      ? masteryProgress(activeMap, "both", new Set(active.masteredKeys))
       : null;
   const [previewId, setPreviewId] = useState(
     () => persisted.settings.lastMapId ?? active?.mapId ?? maps[0].id,
@@ -177,31 +167,6 @@ export function MapSelect({
             </div>
           )}
 
-          {mode === "mastery" && (
-            <div className="direction-box">
-              <div className="direction-copy">
-                <span className="direction-title">{t("select.masteryDirection")}</span>
-                <span className="direction-note">
-                  {t(DIRECTION_OPTIONS.find((option) => option.id === direction)?.hintKey ?? "select.direction.bothHint")}
-                </span>
-              </div>
-              <div className="segmented" role="group" aria-label={t("select.masteryDirection")}>
-                {DIRECTION_OPTIONS.map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    className={option.id === direction ? "is-active" : ""}
-                    aria-pressed={option.id === direction}
-                    onClick={() => onDirectionChange(option.id)}
-                    data-testid={`direction-${option.id}`}
-                  >
-                    {t(option.labelKey)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           {active && activeMap && activeProgress && (
             <div className="resume-banner">
               <div>
@@ -233,7 +198,7 @@ export function MapSelect({
               const masteryRecord = records.mastery;
               const saved = active?.mapId === map.id;
               const savedProgress = saved
-                ? masteryProgress(map, active.direction, new Set(active.masteredKeys))
+                ? masteryProgress(map, "both", new Set(active.masteredKeys))
                 : null;
               return (
                 <button

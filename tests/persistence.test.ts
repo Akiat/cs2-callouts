@@ -45,7 +45,7 @@ const throwingStorage: StorageLike = {
 };
 
 function sampleState(): PersistedState {
-  const snapshot = createEmptyMasterySnapshot("cache", "both", {
+  const snapshot = createEmptyMasterySnapshot("cache", {
     calloutId: "cache-mid",
     direction: "zone-to-callout",
   });
@@ -113,7 +113,7 @@ describe("settings and snapshot persistence", () => {
       settings: {
         lastMapId: "cache",
         lastMode: "mastery",
-        lastDirection: "both",
+        lastDirection: "callout-to-zone",
         classicCount: 10,
         reverseCount: 40,
         language: "fr",
@@ -132,7 +132,7 @@ describe("settings and snapshot persistence", () => {
       },
       activeMastery: {
         mapId: "cache",
-        direction: "both",
+        direction: "callout-to-zone",
         masteredKeys: [],
         lastUnitKey: null,
         stats: { attempts: 3, correct: 2, mistakes: 1, score: 2, streak: 1, bestStreak: 2, elapsedMs: 12_000 },
@@ -155,6 +155,8 @@ describe("settings and snapshot persistence", () => {
     });
     expect(loaded?.settings.theme).toBe("light");
     expect(loaded?.settings.mapBoard).toBe("light");
+    expect(loaded?.settings.lastDirection).toBe("both");
+    expect(loaded?.activeMastery?.direction).toBe("both");
     expect(loaded?.activeMastery?.stats).toEqual({
       attempts: 3,
       correct: 2,

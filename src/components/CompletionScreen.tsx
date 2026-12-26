@@ -11,11 +11,6 @@ interface CompletionScreenProps {
   onSelectMap: () => void;
 }
 
-function directionLabel(direction: CompleteSummary["direction"], t: (key: string) => string): string {
-  if (direction === "both") return t("select.direction.both");
-  return direction === "callout-to-zone" ? t("select.direction.c2z") : t("select.direction.z2c");
-}
-
 export function CompletionScreen({ summary, map, onRestart, onSelectMap }: CompletionScreenProps) {
   const { t } = useI18n();
   const { stats, mode, mastery } = summary;
@@ -26,10 +21,7 @@ export function CompletionScreen({ summary, map, onRestart, onSelectMap }: Compl
       ? t("completion.titleReverse")
       : t("completion.titleSession");
   const subtitle = isMastery
-    ? t("completion.subtitleMastery", {
-        map: map.displayName,
-        direction: directionLabel(summary.direction, t),
-      })
+    ? t("completion.subtitleMastery", { map: map.displayName })
     : t(mode === "reverse" ? "completion.subtitleReverse" : "completion.subtitleClassic", {
         map: map.displayName,
       });

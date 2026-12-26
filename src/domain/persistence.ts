@@ -194,7 +194,8 @@ function parseMasterySnapshot(value: unknown): MasterySnapshot | null {
   }
   return {
     mapId: value.mapId,
-    direction: value.direction as MasteryDirection,
+    // Mastery always trains both directions now; older saves may still carry a single direction.
+    direction: "both",
     masteredKeys: [...value.masteredKeys],
     lastUnitKey: value.lastUnitKey,
     stats,
@@ -333,7 +334,7 @@ export function parseState(raw: string): PersistedState | null {
     settings: {
       lastMapId,
       lastMode: settings.lastMode as TrainingMode,
-      lastDirection: settings.lastDirection as MasteryDirection,
+      lastDirection: "both",
       classicCount: parseQuestionCount(settings.classicCount, 10),
       reverseCount: parseQuestionCount(settings.reverseCount, 40),
       language: settings.language === "fr" ? "fr" : "en",
@@ -445,12 +446,11 @@ export function recordMasteryCompletion(
 
 export function createEmptyMasterySnapshot(
   mapId: string,
-  direction: MasteryDirection,
   question: Question | null,
 ): MasterySnapshot {
   return {
     mapId,
-    direction,
+    direction: "both",
     masteredKeys: [],
     lastUnitKey: null,
     stats: createStats(),

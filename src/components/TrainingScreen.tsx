@@ -4,15 +4,7 @@ import { getMapById } from "../data/maps";
 import { findCalloutsAtPoint } from "../domain/geometry";
 import { formatDuration } from "../domain/scoring";
 import { masteryProgress, unitKey } from "../domain/mastery";
-import type {
-  Answer,
-  Evaluation,
-  MapDef,
-  MasteryDirection,
-  Point,
-  Question,
-  TrainingMode,
-} from "../domain/types";
+import type { Answer, Evaluation, MapDef, Point, Question, TrainingMode } from "../domain/types";
 import type { PersistedState } from "../domain/persistence";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { RadarMap, type ExploreResult } from "./RadarMap";
@@ -40,8 +32,8 @@ function isLastMasteryQuestion(map: MapDef, active: NonNullable<PersistedState["
   const key = unitKey(active.currentQuestion);
   const mastered = new Set(active.masteredKeys);
   mastered.add(key);
-  return masteryProgress(map, active.direction, mastered).masteredUnits ===
-    masteryProgress(map, active.direction, new Set()).totalUnits;
+  return masteryProgress(map, "both", mastered).masteredUnits ===
+    masteryProgress(map, "both", new Set()).totalUnits;
 }
 
 export function TrainingScreen(props: TrainingScreenProps) {
@@ -195,7 +187,7 @@ export function TrainingScreen(props: TrainingScreenProps) {
   let masteryNote: string | null = null;
   if (mode === "mastery" && evaluation && active && question) {
     if (evaluation.correct) {
-      const progress = masteryProgress(masteryMap, active.direction, new Set(active.masteredKeys));
+      const progress = masteryProgress(masteryMap, "both", new Set(active.masteredKeys));
       masteryNote =
         progress.masteredCallouts === progress.totalCallouts
           ? t("training.masteredAllNote")
@@ -221,7 +213,6 @@ export function TrainingScreen(props: TrainingScreenProps) {
         {mode === "mastery" && active && masteryStats && (
           <MasteryStrip
             map={masteryMap}
-            direction={active.direction}
             masteredKeys={active.masteredKeys}
             stats={masteryStats}
           />
@@ -473,17 +464,15 @@ function QuestionTools({
 
 function MasteryStrip({
   map,
-  direction,
   masteredKeys,
   stats,
 }: {
   map: MapDef;
-  direction: MasteryDirection;
   masteredKeys: readonly string[];
   stats: FixedSession["stats"];
 }) {
   const { t } = useI18n();
-  const progress = masteryProgress(map, direction, new Set(masteredKeys));
+  const progress = masteryProgress(map, "both", new Set(masteredKeys));
   const percent = progress.totalCallouts === 0 ? 0 : (progress.masteredCallouts / progress.totalCallouts) * 100;
   return (
     <div className="mastery-strip">

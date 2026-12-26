@@ -291,7 +291,6 @@
 }
 
 .round-count-box,
-.direction-box,
 .resume-banner {
   display: flex;
   align-items: center;
@@ -378,35 +377,6 @@
 
 .round-count-all input {
   accent-color: var(--accent);
-}
-
-.segmented {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  flex: none;
-}
-
-.segmented button {
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-soft);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.segmented button:hover {
-  border-color: var(--line-strong);
-}
-
-.segmented button.is-active {
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 
 .resume-banner {
@@ -586,8 +556,7 @@
     grid-template-columns: 1fr;
   }
 
-  .round-count-box,
-  .direction-box {
+  .round-count-box {
     align-items: flex-start;
     flex-direction: column;
   }

@@ -21,7 +21,7 @@ import {
 import { CLASSIC_ROUND_SIZE, REVERSE_ROUND_SIZE, generateFixedRound } from "./domain/rounds";
 import { createStats } from "./domain/scoring";
 import { evaluateAnswer } from "./domain/session";
-import type { Answer, Direction, MasteryDirection, Point, TrainingMode } from "./domain/types";
+import type { Answer, Direction, Point, TrainingMode } from "./domain/types";
 import "./styles/app.css";
 import "./styles/theme-dark.css";
 import { LanguageContext, translate, type Language } from "./i18n";
@@ -35,7 +35,6 @@ export default function App() {
   const theme: ThemeMode = persisted.settings.theme;
   const nextTheme: ThemeMode = theme === "dark" ? "light" : "dark";
   const [mode, setMode] = useState<TrainingMode>(() => persisted.settings.lastMode);
-  const [direction, setDirection] = useState<MasteryDirection>(() => persisted.settings.lastDirection);
   const [fixed, setFixed] = useState<FixedSession | null>(null);
   const [explore, setExplore] = useState<ExploreState | null>(null);
   const [summary, setSummary] = useState<CompleteSummary | null>(null);
@@ -135,15 +134,13 @@ export default function App() {
     }, 1500);
   }
 
-  function startMode(nextMode: TrainingMode, mapId: string, requestedDirection: MasteryDirection = direction) {
+  function startMode(nextMode: TrainingMode, mapId: string) {
     const map = getMapById(mapId) ?? maps[0];
     const existing = persisted.activeMastery;
     const resumeMastery = nextMode === "mastery" && existing !== null && existing.mapId === map.id;
-    const finalDirection = resumeMastery ? existing.direction : requestedDirection;
 
     setMenuOpen(false);
     setMode(nextMode);
-    setDirection(finalDirection);
     setSummary(null);
     setNextLocked(false);
     clearLockTimer();
@@ -153,14 +150,14 @@ export default function App() {
         ...prev.settings,
         lastMapId: map.id,
         lastMode: nextMode,
-        lastDirection: finalDirection,
+        lastDirection: "both",
       };
       if (nextMode === "mastery" && !resumeMastery) {
-        const first = selectMasteryQuestion(map, requestedDirection, new Set(), null);
+        const first = selectMasteryQuestion(map, "both", new Set(), null);
         return {
           ...prev,
           settings,
-          activeMastery: createEmptyMasterySnapshot(map.id, requestedDirection, first),
+          activeMastery: createEmptyMasterySnapshot(map.id, first),
         };
       }
       return { ...prev, settings };
@@ -226,7 +223,6 @@ export default function App() {
       setSummary({
         mode: fixed.mode,
         mapId: fixed.mapId,
-        direction: fixed.mode === "classic" ? "callout-to-zone" : "zone-to-callout",
         stats: fixed.stats,
       });
       setFixed(null);
@@ -266,7 +262,7 @@ export default function App() {
     const map = getMapById(current.mapId);
     if (!map) return;
     const mastered = new Set(current.masteredKeys);
-    const nextQuestion = selectMasteryQuestion(map, current.direction, mastered, current.lastUnitKey);
+    const nextQuestion = selectMasteryQuestion(map, "both", mastered, current.lastUnitKey);
     if (nextQuestion) {
       setPersisted((prev) => ({
         ...prev,
@@ -280,7 +276,7 @@ export default function App() {
       return;
     }
 
-    const progress = masteryProgress(map, current.direction, mastered);
+    const progress = masteryProgress(map, "both", mastered);
     const finalStats = current.stats;
     setPersisted((prev) =>
       recordMasteryCompletion(prev, {
@@ -292,7 +288,6 @@ export default function App() {
     setSummary({
       mode: "mastery",
       mapId: current.mapId,
-      direction: current.direction,
       stats: finalStats,
       mastery: progress,
     });
@@ -337,10 +332,10 @@ export default function App() {
       const map = getMapById(current.mapId);
       if (!map) return;
       if (!window.confirm(translate(language, "training.resetMasteryConfirm"))) return;
-      const first = selectMasteryQuestion(map, current.direction, new Set(), null);
+      const first = selectMasteryQuestion(map, "both", new Set(), null);
       setPersisted((prev) => ({
         ...prev,
-        activeMastery: createEmptyMasterySnapshot(current.mapId, current.direction, first),
+        activeMastery: createEmptyMasterySnapshot(current.mapId, first),
       }));
       return;
     }
@@ -351,7 +346,7 @@ export default function App() {
     }
 
     if (fixed) {
-      startMode(fixed.mode, fixed.mapId, direction);
+      startMode(fixed.mode, fixed.mapId);
     }
   }
 
@@ -380,25 +375,18 @@ export default function App() {
     updateSettings({ lastMode: nextMode });
   }
 
-  function handleDirectionChange(nextDirection: MasteryDirection) {
-    setDirection(nextDirection);
-    updateSettings({ lastDirection: nextDirection });
-  }
-
   function handleSelectMap(mapId: string) {
-    startMode(mode, mapId, direction);
+    startMode(mode, mapId);
   }
 
   function handleHeaderMapChange(mapId: string) {
     if (mapId === currentMapId) return;
     if (view === "complete" && summary) {
-      startMode(summary.mode, mapId, summary.direction);
+      startMode(summary.mode, mapId);
       return;
     }
     if (view === "training") {
-      const requestedDirection =
-        mode === "mastery" ? (persisted.activeMastery?.direction ?? direction) : direction;
-      startMode(mode, mapId, requestedDirection);
+      startMode(mode, mapId);
     }
   }
 
@@ -421,7 +409,7 @@ export default function App() {
       explore?.mapId ??
       persisted.settings.lastMapId ??
       DEFAULT_MAP_ID;
-    startMode(nextMode, currentMapId, direction);
+    startMode(nextMode, currentMapId);
   }
 
   const currentMapId =
@@ -615,11 +603,9 @@ export default function App() {
         {view === "select" && (
           <MapSelect
             mode={mode}
-            direction={direction}
             persisted={persisted}
             mapBoard={persisted.settings.mapBoard}
             onModeChange={handleModeChange}
-            onDirectionChange={handleDirectionChange}
             onMapBoardChange={(mapBoard) => updateSettings({ mapBoard })}
             onQuestionCountChange={(targetMode, count) =>
               updateSettings(
@@ -663,7 +649,7 @@ export default function App() {
           <CompletionScreen
             summary={summary}
             map={getMapById(summary.mapId) ?? maps[0]}
-            onRestart={() => startMode(summary.mode, summary.mapId, summary.direction)}
+            onRestart={() => startMode(summary.mode, summary.mapId)}
             onSelectMap={goSelect}
           />
         )}
