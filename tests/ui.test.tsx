@@ -466,7 +466,7 @@ describe("localization", () => {
     expect(document.documentElement.lang).toBe("en");
     expect(screen.getByText("Master every")).toBeInTheDocument();
     expect(screen.queryByText("Trainer")).not.toBeInTheDocument();
-    expect(screen.getByText("Callout trainer · 9 maps · 453 zones")).toBeInTheDocument();
+    expect(screen.getByText("Callout trainer · 9 maps · 452 zones")).toBeInTheDocument();
     expect(within(screen.getByTestId("mode-option-classic")).getByText("Classic")).toBeInTheDocument();
     expect(screen.getByText("Questions per round")).toBeInTheDocument();
     expect(screen.getByTestId("language-toggle")).toHaveTextContent("FR");

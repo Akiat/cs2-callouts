@@ -11,7 +11,7 @@ const EXPECTED_COUNTS: Record<string, number> = {
   nuke: 41,
   ancient: 39,
   anubis: 48,
-  dust2: 52,
+  dust2: 51,
   train: 54,
   cache: 53,
   overpass: 46,
@@ -25,9 +25,9 @@ function pngSize(path: string): { width: number; height: number } {
 }
 
 describe("map dataset", () => {
-  it("loads all nine maps and 453 callouts", () => {
+  it("loads all nine maps and 452 callouts", () => {
     expect(maps.map((map) => map.id)).toEqual(Object.keys(EXPECTED_COUNTS));
-    expect(maps.reduce((total, map) => total + map.callouts.length, 0)).toBe(453);
+    expect(maps.reduce((total, map) => total + map.callouts.length, 0)).toBe(452);
     for (const map of maps) {
       expect(map.callouts.length, map.id).toBe(EXPECTED_COUNTS[map.id]);
     }
@@ -93,7 +93,8 @@ describe("map dataset", () => {
           seenAliases.add(normalized);
           const owner = canonical.get(normalized);
           const shared =
-            map.id === "inferno" && callout.name === "Broken" && normalized === "pit";
+            (map.id === "inferno" && callout.name === "Broken" && normalized === "pit") ||
+            (map.id === "cache" && callout.name === "Rafters" && normalized === "heaven");
           if (owner && owner !== callout.id && !shared) {
             throw new Error(
               `Alias "${alias}" of ${map.id}/${callout.name} collides with callout ${owner}`,

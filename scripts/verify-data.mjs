@@ -9,7 +9,7 @@ const expectedCounts = {
   nuke: 41,
   ancient: 39,
   anubis: 48,
-  dust2: 52,
+  dust2: 51,
   train: 54,
   cache: 53,
   overpass: 46,
@@ -20,9 +20,18 @@ const legacyIds = new Map([
   ["mirage:Ninja", "mirage-firebox"],
   ["mirage:Second Ninja", "mirage-ninja"],
   ["inferno:Broken", "inferno-cemetery"],
+  ["cache:Hell", "cache-b-lower"],
+  ["dust2:Outside Long", "dust2-outside"],
+  ["dust2:Outside Tunnels", "dust2-tunnels"],
+  ["cache:Rafters", "cache-heaven"],
+  ["cache:Heaven", "cache-heaven-stairs"],
 ]);
 // Broken is a sub-spot inside Pit, so both names are accepted when either is asked.
-const sharedCanonicalAliases = new Map([["inferno:Broken", new Set(["pit"])]]);
+// Rafters is commonly called Heaven, so both names are accepted when either is asked.
+const sharedCanonicalAliases = new Map([
+  ["inferno:Broken", new Set(["pit"])],
+  ["cache:Rafters", new Set(["heaven"])],
+]);
 const errors = [];
 const files = readdirSync(join(root, "src/data/maps"))
   .filter((name) => name.endsWith(".ts") && name !== "index.ts")

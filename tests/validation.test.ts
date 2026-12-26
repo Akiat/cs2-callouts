@@ -75,6 +75,17 @@ describe("text answer validation", () => {
     const pit = inferno.callouts.find((callout) => callout.name === "Pit")!;
     expect(validateTextAnswer(pit, "pit").correct).toBe(true);
   });
+
+  it("accepts Heaven as an alias for Cache Rafters while keeping Heaven its own callout", () => {
+    const cache = getMapById("cache")!;
+    const rafters = cache.callouts.find((callout) => callout.name === "Rafters")!;
+    expect(validateTextAnswer(rafters, "heaven").correct).toBe(true);
+    expect(validateTextAnswer(rafters, "rafters").correct).toBe(true);
+
+    const heaven = cache.callouts.find((callout) => callout.name === "Heaven")!;
+    expect(validateTextAnswer(heaven, "heaven").correct).toBe(true);
+    expect(validateTextAnswer(heaven, "rafters").correct).toBe(false);
+  });
 });
 
 describe("tolerant answer matching", () => {

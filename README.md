@@ -6,7 +6,7 @@ Offline-ready Counter-Strike 2 callout trainer with Classic, Reverse, Mastery an
 
 ## Content
 
-The app ships 9 maps and 453 callouts: Mirage (53), Inferno (67), Nuke (41), Ancient (39), Anubis (48), Dust 2 (52), Train (54), Cache (53) and Overpass (46).
+The app ships 9 maps and 452 callouts: Mirage (53), Inferno (67), Nuke (41), Ancient (39), Anubis (48), Dust 2 (51), Train (54), Cache (53) and Overpass (46).
 
 Callout names stay in their original CS2 form, and alternate names are kept as aliases that appear in Explore and answer feedback. IDs are stable internal slugs such as `mirage-stairs`; they stay unchanged when a callout is renamed. All nine maps have descriptions written for this project in French and English.
 
