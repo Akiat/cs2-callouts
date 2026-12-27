@@ -1,5 +1,5 @@
 import { pickRandom, type Rng } from "./rounds";
-import type { Direction, MapDef, MasteryDirection, MasteryUnit, Question } from "./types";
+import type { Direction, MapDef, MasteryDirection, MasteryOrder, MasteryUnit, Question } from "./types";
 
 export function unitKey(unit: Pick<MasteryUnit, "calloutId" | "direction">): string {
   return `${unit.direction}:${unit.calloutId}`;
@@ -36,9 +36,16 @@ export function selectMasteryQuestion(
   masteredKeys: ReadonlySet<string>,
   lastUnitKey: string | null,
   rng: Rng = Math.random,
+  order: MasteryOrder = "mixed",
 ): Question | null {
-  const pool = remainingUnits(map, direction, masteredKeys);
-  if (pool.length === 0) return null;
+  const remaining = remainingUnits(map, direction, masteredKeys);
+  if (remaining.length === 0) return null;
+
+  let pool = remaining;
+  if (order === "sequential" && direction === "both") {
+    const firstDirection = remaining.filter((unit) => unit.direction === "callout-to-zone");
+    pool = firstDirection.length > 0 ? firstDirection : remaining;
+  }
 
   let candidates = pool.filter((unit) => unitKey(unit) !== lastUnitKey);
   if (candidates.length === 0) candidates = pool;

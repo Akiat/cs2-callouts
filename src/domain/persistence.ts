@@ -5,6 +5,7 @@ import type {
   Direction,
   Evaluation,
   MasteryDirection,
+  MasteryOrder,
   Question,
   SessionStats,
   TrainingMode,
@@ -27,6 +28,7 @@ export interface PersistedSettings {
   lastMapId: string | null;
   lastMode: TrainingMode;
   lastDirection: MasteryDirection;
+  masteryOrder: MasteryOrder;
   classicCount: QuestionCount;
   reverseCount: QuestionCount;
   language: Language;
@@ -108,6 +110,7 @@ export function createDefaultState(): PersistedState {
       lastMapId: null,
       lastMode: "classic",
       lastDirection: "both",
+      masteryOrder: "mixed",
       classicCount: 10,
       reverseCount: 40,
       language: "en",
@@ -329,12 +332,16 @@ export function parseState(raw: string): PersistedState | null {
     return null;
   }
 
+  const masteryOrder: MasteryOrder =
+    settings.masteryOrder === "sequential" ? "sequential" : "mixed";
+
   return {
     version: STATE_VERSION,
     settings: {
       lastMapId,
       lastMode: settings.lastMode as TrainingMode,
       lastDirection: "both",
+      masteryOrder,
       classicCount: parseQuestionCount(settings.classicCount, 10),
       reverseCount: parseQuestionCount(settings.reverseCount, 40),
       language: settings.language === "fr" ? "fr" : "en",

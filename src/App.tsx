@@ -153,7 +153,14 @@ export default function App() {
         lastDirection: "both",
       };
       if (nextMode === "mastery" && !resumeMastery) {
-        const first = selectMasteryQuestion(map, "both", new Set(), null);
+        const first = selectMasteryQuestion(
+          map,
+          "both",
+          new Set(),
+          null,
+          Math.random,
+          prev.settings.masteryOrder,
+        );
         return {
           ...prev,
           settings,
@@ -262,7 +269,14 @@ export default function App() {
     const map = getMapById(current.mapId);
     if (!map) return;
     const mastered = new Set(current.masteredKeys);
-    const nextQuestion = selectMasteryQuestion(map, "both", mastered, current.lastUnitKey);
+    const nextQuestion = selectMasteryQuestion(
+      map,
+      "both",
+      mastered,
+      current.lastUnitKey,
+      Math.random,
+      persisted.settings.masteryOrder,
+    );
     if (nextQuestion) {
       setPersisted((prev) => ({
         ...prev,
@@ -332,7 +346,14 @@ export default function App() {
       const map = getMapById(current.mapId);
       if (!map) return;
       if (!window.confirm(translate(language, "training.resetMasteryConfirm"))) return;
-      const first = selectMasteryQuestion(map, "both", new Set(), null);
+      const first = selectMasteryQuestion(
+        map,
+        "both",
+        new Set(),
+        null,
+        Math.random,
+        persisted.settings.masteryOrder,
+      );
       setPersisted((prev) => ({
         ...prev,
         activeMastery: createEmptyMasterySnapshot(current.mapId, first),
@@ -603,9 +624,11 @@ export default function App() {
         {view === "select" && (
           <MapSelect
             mode={mode}
+            order={persisted.settings.masteryOrder}
             persisted={persisted}
             mapBoard={persisted.settings.mapBoard}
             onModeChange={handleModeChange}
+            onOrderChange={(masteryOrder) => updateSettings({ masteryOrder })}
             onMapBoardChange={(mapBoard) => updateSettings({ mapBoard })}
             onQuestionCountChange={(targetMode, count) =>
               updateSettings(

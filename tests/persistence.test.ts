@@ -51,7 +51,7 @@ function sampleState(): PersistedState {
   });
   return {
     version: 1,
-    settings: { lastMapId: "cache", lastMode: "mastery", lastDirection: "both", classicCount: 10, reverseCount: 40, language: "fr", theme: "dark", mapBoard: "dark" },
+    settings: { lastMapId: "cache", lastMode: "mastery", lastDirection: "both", masteryOrder: "sequential", classicCount: 10, reverseCount: 40, language: "fr", theme: "dark", mapBoard: "dark" },
     lifetime: {
       mirage: {
         masteredEver: {
@@ -156,6 +156,7 @@ describe("settings and snapshot persistence", () => {
     expect(loaded?.settings.theme).toBe("light");
     expect(loaded?.settings.mapBoard).toBe("light");
     expect(loaded?.settings.lastDirection).toBe("both");
+    expect(loaded?.settings.masteryOrder).toBe("mixed");
     expect(loaded?.activeMastery?.direction).toBe("both");
     expect(loaded?.activeMastery?.stats).toEqual({
       attempts: 3,

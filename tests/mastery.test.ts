@@ -135,6 +135,26 @@ describe("mastery selection", () => {
     });
   });
 
+  it("finishes one direction before the other in sequential order", () => {
+    const order = seeded(5);
+    const mastered = new Set<string>();
+    const seenDirections: string[] = [];
+    let lastUnitKey: string | null = null;
+
+    for (let index = 0; index < tinyMap.callouts.length * 2; index++) {
+      const next = selectMasteryQuestion(tinyMap, "both", mastered, lastUnitKey, order, "sequential")!;
+      seenDirections.push(next.direction);
+      mastered.add(unitKey(next));
+      lastUnitKey = unitKey(next);
+    }
+
+    expect(seenDirections).toEqual([
+      ...Array(tinyMap.callouts.length).fill("callout-to-zone"),
+      ...Array(tinyMap.callouts.length).fill("zone-to-callout"),
+    ]);
+    expect(selectMasteryQuestion(tinyMap, "both", mastered, lastUnitKey, order, "sequential")).toBeNull();
+  });
+
   it("returns no question once every required unit is mastered", () => {
     const all = new Set(requiredUnits(tinyMap, "both").map(unitKey));
     expect(selectMasteryQuestion(tinyMap, "both", all, null)).toBeNull();

@@ -322,6 +322,9 @@ describe("mastery mode", () => {
 
     await clickButton("tab-mastery");
     expect(screen.queryByTestId("direction-both")).not.toBeInTheDocument();
+    expect(screen.getByTestId("mastery-order-mixed")).toHaveAttribute("aria-pressed", "true");
+    await clickButton("mastery-order-sequential");
+    expect(screen.getByTestId("mastery-order-sequential")).toHaveAttribute("aria-pressed", "true");
     const modeCard = screen.getByTestId("mode-option-mastery");
     expect(modeCard).toHaveAttribute("aria-pressed", "true");
     await clickButton("map-cache");

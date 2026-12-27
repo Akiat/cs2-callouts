@@ -2,15 +2,17 @@ import { useState } from "react";
 import { getMapById, maps, radarUrl } from "../data/maps";
 import { masteryProgress } from "../domain/mastery";
 import { getMapRecords, type MapBoardTone, type PersistedState, type QuestionCount } from "../domain/persistence";
-import type { TrainingMode } from "../domain/types";
+import type { MasteryOrder, TrainingMode } from "../domain/types";
 import { useI18n } from "../i18n";
 import "./MapSelect.css";
 
 interface MapSelectProps {
   mode: TrainingMode;
+  order: MasteryOrder;
   persisted: PersistedState;
   mapBoard: MapBoardTone;
   onModeChange: (mode: TrainingMode) => void;
+  onOrderChange: (order: MasteryOrder) => void;
   onMapBoardChange: (tone: MapBoardTone) => void;
   onQuestionCountChange: (mode: "classic" | "reverse", count: QuestionCount) => void;
   onSelectMap: (mapId: string) => void;
@@ -23,11 +25,18 @@ const MODE_OPTIONS: Array<{ id: TrainingMode; index: string }> = [
   { id: "explore", index: "04" },
 ];
 
+const ORDER_OPTIONS: Array<{ id: MasteryOrder; labelKey: string; hintKey: string }> = [
+  { id: "mixed", labelKey: "select.order.mixed", hintKey: "select.order.mixedHint" },
+  { id: "sequential", labelKey: "select.order.sequential", hintKey: "select.order.sequentialHint" },
+];
+
 export function MapSelect({
   mode,
+  order,
   persisted,
   mapBoard,
   onModeChange,
+  onOrderChange,
   onMapBoardChange,
   onQuestionCountChange,
   onSelectMap,
@@ -163,6 +172,34 @@ export function MapSelect({
                   />
                   <span>{t("select.allCallouts")}</span>
                 </label>
+              </div>
+            </div>
+          )}
+
+          {mode === "mastery" && (
+            <div className="mastery-order-box">
+              <div className="direction-copy">
+                <span className="direction-title">{t("select.masteryOrder")}</span>
+                <span className="direction-note">
+                  {t(
+                    ORDER_OPTIONS.find((option) => option.id === order)?.hintKey ??
+                      "select.order.mixedHint",
+                  )}
+                </span>
+              </div>
+              <div className="segmented" role="group" aria-label={t("select.masteryOrder")}>
+                {ORDER_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={option.id === order ? "is-active" : ""}
+                    aria-pressed={option.id === order}
+                    onClick={() => onOrderChange(option.id)}
+                    data-testid={`mastery-order-${option.id}`}
+                  >
+                    {t(option.labelKey)}
+                  </button>
+                ))}
               </div>
             </div>
           )}

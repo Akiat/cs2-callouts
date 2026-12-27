@@ -54,6 +54,7 @@ export interface MapDef {
 export type Direction = "callout-to-zone" | "zone-to-callout";
 
 export type MasteryDirection = Direction | "both";
+export type MasteryOrder = "mixed" | "sequential";
 
 export type TrainingMode = "classic" | "reverse" | "mastery" | "explore";
 
