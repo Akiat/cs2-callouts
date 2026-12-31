@@ -235,11 +235,11 @@ describe("FR PRO mode", () => {
     render(<App />);
     const frPro = screen.getByTestId("callout-set-fr-pro");
     expect(frPro).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByTestId("map-train")).not.toHaveTextContent("English only");
+    expect(screen.getByTestId("map-ancient")).not.toHaveTextContent("English only");
 
     await clickButton("callout-set-fr-pro");
     expect(frPro).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByTestId("map-train")).toHaveTextContent("English only");
+    expect(screen.getByTestId("map-ancient")).toHaveTextContent("English only");
     expect(screen.getByTestId("map-mirage")).not.toHaveTextContent("English only");
     const stored = JSON.parse(window.localStorage.getItem("cs2-callouts-trainer:v1")!);
     expect(stored.settings.repere).toBe(true);

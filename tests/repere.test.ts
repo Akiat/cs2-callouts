@@ -88,7 +88,7 @@ describe("FR PRO callouts", () => {
   });
 
   it("keeps the default list for maps without FR PRO callouts", () => {
-    const train = getMapById("train")!;
-    expect(applyRepereMode(train, true)).toBe(train);
+    const ancient = getMapById("ancient")!;
+    expect(applyRepereMode(ancient, true)).toBe(ancient);
   });
 });
