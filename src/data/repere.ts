@@ -281,7 +281,7 @@ export const REPERE_CALLOUTS: Record<string, readonly RepereCallout[]> = {
       name: "ANTI-PALMIER",
       zone: shape([41.7, 55.7], [44.7, 55.7], [44.7, 63], [39.9, 63], [39.4, 60.4], [41.7, 60.4]),
     },
-    { id: "dust2-fr-vagin", name: "VAGIN", zone: area(44.5, 67.7, 48.2, 86) },
+    { id: "dust2-suicide", name: "SUICIDE", zone: area(44.5, 67.7, 48.2, 86) },
     { id: "dust2-fr-info-lower", name: "INFO LOWER", zone: area(44.6, 81.8, 56, 86) },
     { id: "dust2-fr-chopper", name: "CHOPPER", zone: area(62.4, 84.4, 66.3, 90) },
     {
