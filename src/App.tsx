@@ -576,20 +576,22 @@ export default function App() {
           </nav>
 
           <div className="header-actions">
-            <button
-              type="button"
-              className="header-back repere-toggle"
-              role="switch"
-              aria-checked={persisted.settings.repere}
-              title={translate(language, "header.repereHint")}
-              onClick={() => handleRepereChange(!persisted.settings.repere)}
-              data-testid="repere-toggle"
-            >
-              <span>{translate(language, "header.repere")}</span>
-              <span className="repere-track" aria-hidden="true">
-                <span className="repere-thumb" />
-              </span>
-            </button>
+            {view !== "select" && (
+              <button
+                type="button"
+                className="header-back repere-toggle"
+                role="switch"
+                aria-checked={persisted.settings.repere}
+                title={translate(language, "header.repereHint")}
+                onClick={() => handleRepereChange(!persisted.settings.repere)}
+                data-testid="repere-toggle"
+              >
+                <span>{translate(language, "header.repere")}</span>
+                <span className="repere-track" aria-hidden="true">
+                  <span className="repere-thumb" />
+                </span>
+              </button>
+            )}
             <button
               type="button"
               className={`header-back header-records${view === "records" ? " is-active" : ""}`}
@@ -683,22 +685,24 @@ export default function App() {
               <button type="button" role="menuitem" onClick={goRecords} data-testid="mobile-nav-records">
                 {translate(language, "header.records")}
               </button>
-              <button
-                type="button"
-                className="mobile-repere-toggle"
-                role="menuitemcheckbox"
-                aria-checked={persisted.settings.repere}
-                onClick={() => {
-                  handleRepereChange(!persisted.settings.repere);
-                  setMenuOpen(false);
-                }}
-                data-testid="mobile-repere-toggle"
-              >
-                <span>{translate(language, "header.repere")}</span>
-                <span className="repere-track" aria-hidden="true">
-                  <span className="repere-thumb" />
-                </span>
-              </button>
+              {view !== "select" && (
+                <button
+                  type="button"
+                  className="mobile-repere-toggle"
+                  role="menuitemcheckbox"
+                  aria-checked={persisted.settings.repere}
+                  onClick={() => {
+                    handleRepereChange(!persisted.settings.repere);
+                    setMenuOpen(false);
+                  }}
+                  data-testid="mobile-repere-toggle"
+                >
+                  <span>{translate(language, "header.repere")}</span>
+                  <span className="repere-track" aria-hidden="true">
+                    <span className="repere-thumb" />
+                  </span>
+                </button>
+              )}
               <button
                 type="button"
                 role="menuitem"
@@ -744,6 +748,7 @@ export default function App() {
                 targetMode === "classic" ? { classicCount: count } : { reverseCount: count },
               )
             }
+            onRepereChange={handleRepereChange}
             onSelectMap={handleSelectMap}
           />
         )}

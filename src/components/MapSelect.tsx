@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DEFAULT_MAP_ID, maps as baseMaps, radarUrl } from "../data/maps";
-import { applyRepereMode } from "../data/repere";
+import { applyRepereMode, REPERE_CALLOUTS } from "../data/repere";
 import { masteryProgress } from "../domain/mastery";
 import { getMapRecords, type MapBoardTone, type PersistedState, type QuestionCount } from "../domain/persistence";
 import type { MasteryOrder, TrainingMode } from "../domain/types";
@@ -16,6 +16,7 @@ interface MapSelectProps {
   onOrderChange: (order: MasteryOrder) => void;
   onMapBoardChange: (tone: MapBoardTone) => void;
   onQuestionCountChange: (mode: "classic" | "reverse", count: QuestionCount) => void;
+  onRepereChange: (enabled: boolean) => void;
   onSelectMap: (mapId: string) => void;
 }
 
@@ -40,10 +41,12 @@ export function MapSelect({
   onOrderChange,
   onMapBoardChange,
   onQuestionCountChange,
+  onRepereChange,
   onSelectMap,
 }: MapSelectProps) {
   const { t } = useI18n();
-  const maps = baseMaps.map((map) => applyRepereMode(map, persisted.settings.repere));
+  const { repere } = persisted.settings;
+  const maps = baseMaps.map((map) => applyRepereMode(map, repere));
   const active = persisted.activeMastery;
   const activeMap = active ? maps.find((map) => map.id === active.mapId) : undefined;
   const activeProgress =
@@ -231,6 +234,28 @@ export function MapSelect({
             <h2 id="map-heading">{t("select.mapRotation")}</h2>
             <span>{mode === "mastery" ? t("select.savedSessions") : t("select.selectDrop")}</span>
           </div>
+          <div className="callout-set-box">
+            <div className="direction-copy">
+              <span className="direction-title" id="callout-set-label">{t("select.calloutSet")}</span>
+              <span className="direction-note">
+                {t(repere ? "select.calloutSet.frProHint" : "select.calloutSet.englishHint")}
+              </span>
+            </div>
+            <div className="segmented" role="group" aria-labelledby="callout-set-label">
+              {[false, true].map((enabled) => (
+                <button
+                  key={String(enabled)}
+                  type="button"
+                  className={enabled === repere ? "is-active" : ""}
+                  aria-pressed={enabled === repere}
+                  onClick={() => onRepereChange(enabled)}
+                  data-testid={enabled ? "callout-set-fr-pro" : "callout-set-english"}
+                >
+                  {t(enabled ? "header.repere" : "select.calloutSet.english")}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="map-grid">
             {maps.map((map, index) => {
               const records = getMapRecords(persisted, map.id);
@@ -268,7 +293,12 @@ export function MapSelect({
                       </span>
                     ) : null}
                   </span>
-                  <span className="map-count">{t("select.zones", { count: map.callouts.length })}</span>
+                  <span className="map-count">
+                    {repere && !REPERE_CALLOUTS[map.id] && (
+                      <span className="map-english-only">{t("select.calloutSet.englishOnly")}</span>
+                    )}
+                    {t("select.zones", { count: map.callouts.length })}
+                  </span>
                   <span className="map-arrow" aria-hidden="true">
                     ↗
                   </span>

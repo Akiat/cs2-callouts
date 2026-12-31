@@ -292,6 +292,7 @@
 
 .round-count-box,
 .mastery-order-box,
+.callout-set-box,
 .resume-banner {
   display: flex;
   align-items: center;
@@ -447,6 +448,10 @@
   min-width: 0;
 }
 
+.callout-set-box {
+  margin-bottom: 6px;
+}
+
 .map-grid {
   display: flex;
   flex-direction: column;
@@ -525,6 +530,11 @@
   white-space: nowrap;
 }
 
+.map-english-only {
+  margin-right: 10px;
+  color: var(--muted);
+}
+
 .map-arrow {
   color: var(--accent);
   font-size: 16px;
@@ -582,12 +592,22 @@
 }
 
 @media (max-width: 620px) {
+  .map-count {
+    text-align: right;
+  }
+
+  .map-english-only {
+    display: block;
+    margin-right: 0;
+  }
+
   .mode-grid {
     grid-template-columns: 1fr;
   }
 
   .round-count-box,
-  .mastery-order-box {
+  .mastery-order-box,
+  .callout-set-box {
     align-items: flex-start;
     flex-direction: column;
   }

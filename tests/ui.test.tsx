@@ -233,13 +233,14 @@ describe("FR PRO mode", () => {
   it("toggles French callout names in prompts and explore, and accepts them in reverse", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     render(<App />);
-    const toggle = screen.getByTestId("repere-toggle");
-    expect(toggle).toHaveAttribute("aria-checked", "false");
+    const frPro = screen.getByTestId("callout-set-fr-pro");
+    expect(frPro).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("map-train")).not.toHaveTextContent("English only");
 
-    await act(async () => {
-      fireEvent.click(toggle);
-    });
-    expect(toggle).toHaveAttribute("aria-checked", "true");
+    await clickButton("callout-set-fr-pro");
+    expect(frPro).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("map-train")).toHaveTextContent("English only");
+    expect(screen.getByTestId("map-mirage")).not.toHaveTextContent("English only");
     const stored = JSON.parse(window.localStorage.getItem("cs2-callouts-trainer:v1")!);
     expect(stored.settings.repere).toBe(true);
 
