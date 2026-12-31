@@ -79,12 +79,14 @@ function pngSize(path) {
 }
 
 let totalCallouts = 0;
+const mapsById = new Map();
 for (const file of files) {
   const map = (await import(pathToFileURL(join(root, "src/data/maps", file)).href)).default;
   if (!(map.id in expectedCounts)) {
     errors.push(`Unexpected map file ${file} with id ${map.id}`);
     continue;
   }
+  mapsById.set(map.id, map);
   if (map.callouts.length !== expectedCounts[map.id]) {
     errors.push(`${map.id}: expected ${expectedCounts[map.id]} callouts, got ${map.callouts.length}`);
   }
@@ -186,6 +188,32 @@ const expectedTotal = Object.values(expectedCounts).reduce((sum, count) => sum +
 if (totalCallouts !== expectedTotal) errors.push(`Expected ${expectedTotal} callouts in total, got ${totalCallouts}`);
 if (files.length !== 9) errors.push(`Expected 9 map files, got ${files.length}`);
 
+const { REPERE_CALLOUTS } = await import(pathToFileURL(join(root, "src/data/repere.ts")).href);
+let repereMapped = 0;
+for (const [mapId, entries] of Object.entries(REPERE_CALLOUTS)) {
+  const map = mapsById.get(mapId);
+  if (!map) {
+    errors.push(`Le repère: unknown map ${mapId}`);
+    continue;
+  }
+  const ids = new Set(map.callouts.map((callout) => callout.id));
+  for (const [calloutId, entry] of Object.entries(entries)) {
+    if (!ids.has(calloutId)) {
+      errors.push(`Le repère: unknown callout ${mapId}/${calloutId}`);
+      continue;
+    }
+    repereMapped += 1;
+    if (typeof entry?.name !== "string" || !normalize(entry.name)) {
+      errors.push(`Le repère: empty name for ${mapId}/${calloutId}`);
+    }
+    for (const alias of entry.aliases ?? []) {
+      if (typeof alias !== "string" || !normalize(alias)) {
+        errors.push(`Le repère: empty alias for ${mapId}/${calloutId}`);
+      }
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error(`Data verification failed (${errors.length}):`);
   for (const error of errors) console.error(`- ${error}`);
@@ -193,3 +221,4 @@ if (errors.length > 0) {
 }
 console.log(`Data OK: ${files.length} maps, ${totalCallouts} callouts, ${files.length} local radars.`);
 console.log("Polygons, aliases and bilingual descriptions verified.");
+console.log(`Le repère mapping verified: ${repereMapped} callouts mapped.`);

@@ -5,6 +5,7 @@ import { MapSelect } from "./components/MapSelect";
 import { RecordsScreen } from "./components/RecordsScreen";
 import { TrainingScreen } from "./components/TrainingScreen";
 import { DEFAULT_MAP_ID, getMapById, maps } from "./data/maps";
+import { applyRepereMode } from "./data/repere";
 import { findCalloutsAtPoint } from "./domain/geometry";
 import { masteryProgress, selectMasteryQuestion, unitKey } from "./domain/mastery";
 import {
@@ -118,6 +119,33 @@ export default function App() {
     updateSettings({ theme: nextMode, mapBoard: nextMode });
   }
 
+  function handleRepereChange(enabled: boolean) {
+    updateSettings({ repere: enabled });
+    if (mode !== "explore") return;
+    setExplore((prev) => {
+      if (!prev) return prev;
+      const base = getMapById(prev.mapId);
+      if (!base) return prev;
+      const nextMap = applyRepereMode(base, enabled);
+      const names = new Map(nextMap.callouts.map((callout) => [callout.id, callout.name]));
+      return {
+        ...prev,
+        result: prev.result
+          ? {
+              ...prev.result,
+              label: prev.result.primaryId
+                ? names.get(prev.result.primaryId) ?? prev.result.label
+                : prev.result.label,
+            }
+          : null,
+        history: prev.history.map((entry) => ({
+          ...entry,
+          name: names.get(entry.id) ?? entry.name,
+        })),
+      };
+    });
+  }
+
   function clearLockTimer() {
     if (lockTimer.current !== null) {
       window.clearTimeout(lockTimer.current);
@@ -207,10 +235,17 @@ export default function App() {
 
   function answerFixed(answer: Answer) {
     if (!fixed || fixed.phase !== "question") return;
-    const map = getMapById(fixed.mapId);
+    const baseMap = getMapById(fixed.mapId);
     const current = fixed.questions[fixed.index];
-    if (!map || !current) return;
-    const result = evaluateAnswer(map, current, answer, fixed.stats);
+    if (!baseMap || !current) return;
+    const map = applyRepereMode(baseMap, persisted.settings.repere);
+    const result = evaluateAnswer(
+      map,
+      current,
+      answer,
+      fixed.stats,
+      persisted.settings.repere,
+    );
     setFixed({
       ...fixed,
       stats: result.stats,
@@ -243,10 +278,17 @@ export default function App() {
   function answerMastery(answer: Answer) {
     const current = persisted.activeMastery;
     if (!current || current.phase !== "question" || !current.currentQuestion) return;
-    const map = getMapById(current.mapId);
-    if (!map) return;
+    const baseMap = getMapById(current.mapId);
+    if (!baseMap) return;
+    const map = applyRepereMode(baseMap, persisted.settings.repere);
     const question = current.currentQuestion;
-    const result = evaluateAnswer(map, question, answer, current.stats);
+    const result = evaluateAnswer(
+      map,
+      question,
+      answer,
+      current.stats,
+      persisted.settings.repere,
+    );
     const key = unitKey(question);
     const masteredKeys =
       result.evaluation.correct && !current.masteredKeys.includes(key)
@@ -313,8 +355,9 @@ export default function App() {
   function explorePoint(point: Point) {
     setExplore((prev) => {
       if (!prev) return prev;
-      const map = getMapById(prev.mapId);
-      if (!map) return prev;
+      const base = getMapById(prev.mapId);
+      if (!base) return prev;
+      const map = applyRepereMode(base, persisted.settings.repere);
       const primary = findCalloutsAtPoint(map, point)[0] ?? null;
       const history = primary
         ? [{ id: primary.id, name: primary.name }, ...prev.history.filter((entry) => entry.id !== primary.id)].slice(0, 5)
@@ -441,7 +484,7 @@ export default function App() {
         explore?.mapId ??
         persisted.settings.lastMapId ??
         DEFAULT_MAP_ID;
-  const currentMap = getMapById(currentMapId) ?? maps[0];
+  const currentMap = applyRepereMode(getMapById(currentMapId) ?? maps[0], persisted.settings.repere);
   const trainingReady = view === "training" && (mode === "explore" ? explore !== null : mode === "mastery" ? persisted.activeMastery !== null : fixed !== null);
   const mobileTitle =
     view === "records"
@@ -497,6 +540,20 @@ export default function App() {
           </nav>
 
           <div className="header-actions">
+            <button
+              type="button"
+              className="header-back repere-toggle"
+              role="switch"
+              aria-checked={persisted.settings.repere}
+              title={translate(language, "header.repereHint")}
+              onClick={() => handleRepereChange(!persisted.settings.repere)}
+              data-testid="repere-toggle"
+            >
+              <span>{translate(language, "header.repere")}</span>
+              <span className="repere-track" aria-hidden="true">
+                <span className="repere-thumb" />
+              </span>
+            </button>
             <button
               type="button"
               className={`header-back header-records${view === "records" ? " is-active" : ""}`}
@@ -592,6 +649,22 @@ export default function App() {
               </button>
               <button
                 type="button"
+                className="mobile-repere-toggle"
+                role="menuitemcheckbox"
+                aria-checked={persisted.settings.repere}
+                onClick={() => {
+                  handleRepereChange(!persisted.settings.repere);
+                  setMenuOpen(false);
+                }}
+                data-testid="mobile-repere-toggle"
+              >
+                <span>{translate(language, "header.repere")}</span>
+                <span className="repere-track" aria-hidden="true">
+                  <span className="repere-thumb" />
+                </span>
+              </button>
+              <button
+                type="button"
                 role="menuitem"
                 onClick={() => {
                   updateSettings({ language: language === "fr" ? "en" : "fr" });
@@ -649,6 +722,7 @@ export default function App() {
             fixed={fixed}
             explore={explore}
             nextLocked={nextLocked}
+            repere={persisted.settings.repere}
             autoAdvance={persisted.settings.autoAdvance}
             onAutoAdvanceChange={(autoAdvance) => updateSettings({ autoAdvance })}
             onFixedAnswer={answerFixed}

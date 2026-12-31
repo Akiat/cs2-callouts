@@ -254,6 +254,55 @@ a:focus-visible {
   color: var(--accent-ink);
 }
 
+.repere-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 12px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.repere-toggle[aria-checked="true"] {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.repere-track {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transition: background 140ms ease;
+}
+
+.repere-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 140ms ease;
+}
+
+.repere-toggle[aria-checked="true"] .repere-track,
+.mobile-repere-toggle[aria-checked="true"] .repere-track {
+  background: var(--accent);
+}
+
+.repere-toggle[aria-checked="true"] .repere-thumb,
+.mobile-repere-toggle[aria-checked="true"] .repere-thumb {
+  transform: translateX(12px);
+}
+
 .language-toggle {
   min-width: 42px;
   padding: 0 10px;
@@ -465,6 +514,11 @@ a:focus-visible {
   .mobile-menu button.is-active {
     background: var(--accent);
     color: var(--accent-ink);
+  }
+
+  .mobile-menu button.mobile-repere-toggle {
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .mobile-menu-divider {

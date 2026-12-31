@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import type { ExploreState, FixedSession } from "../app/types";
 import { getMapById } from "../data/maps";
+import { applyRepereMode } from "../data/repere";
 import { findCalloutsAtPoint } from "../domain/geometry";
 import { formatDuration } from "../domain/scoring";
 import { masteryProgress, unitKey } from "../domain/mastery";
@@ -18,6 +19,7 @@ interface TrainingScreenProps {
   fixed: FixedSession | null;
   explore: ExploreState | null;
   nextLocked: boolean;
+  repere: boolean;
   autoAdvance: boolean;
   onAutoAdvanceChange: (enabled: boolean) => void;
   onFixedAnswer: (answer: Answer) => void;
@@ -49,6 +51,7 @@ export function TrainingScreen(props: TrainingScreenProps) {
     fixed,
     explore,
     nextLocked,
+    repere,
     autoAdvance,
     onAutoAdvanceChange,
     onFixedAnswer,
@@ -61,7 +64,7 @@ export function TrainingScreen(props: TrainingScreenProps) {
   } = props;
 
   const active = mode === "mastery" ? persisted.activeMastery : null;
-  const masteryMap = active ? getMapById(active.mapId) ?? map : map;
+  const masteryMap = active ? applyRepereMode(getMapById(active.mapId) ?? map, repere) : map;
   const [typed, setTyped] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const nextHandlerRef = useRef<() => void>(() => {});

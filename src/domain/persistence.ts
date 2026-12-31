@@ -30,6 +30,7 @@ export interface PersistedSettings {
   lastDirection: MasteryDirection;
   masteryOrder: MasteryOrder;
   autoAdvance: boolean;
+  repere: boolean;
   classicCount: QuestionCount;
   reverseCount: QuestionCount;
   language: Language;
@@ -113,6 +114,7 @@ export function createDefaultState(): PersistedState {
       lastDirection: "both",
       masteryOrder: "mixed",
       autoAdvance: false,
+      repere: false,
       classicCount: 10,
       reverseCount: 40,
       language: "en",
@@ -345,6 +347,7 @@ export function parseState(raw: string): PersistedState | null {
       lastDirection: "both",
       masteryOrder,
       autoAdvance: settings.autoAdvance === true,
+      repere: settings.repere === true,
       classicCount: parseQuestionCount(settings.classicCount, 10),
       reverseCount: parseQuestionCount(settings.reverseCount, 40),
       language: settings.language === "fr" ? "fr" : "en",

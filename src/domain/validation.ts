@@ -103,11 +103,15 @@ function matchesAnotherCallout(
   target: Callout,
   callouts: readonly Callout[],
 ): boolean {
+  const targetNames = new Set(
+    [target.name, ...target.aliases].map(normalizeAnswer).filter(Boolean),
+  );
   return callouts.some((entry) => {
     if (entry.id === target.id) return false;
-    return [entry.name, ...entry.aliases].some((candidate) =>
-      formsMatch(input, answerForms(candidate)),
-    );
+    return [entry.name, ...entry.aliases].some((candidate) => {
+      if (targetNames.has(normalizeAnswer(candidate))) return false;
+      return formsMatch(input, answerForms(candidate));
+    });
   });
 }
 

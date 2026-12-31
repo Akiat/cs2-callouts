@@ -3,6 +3,7 @@ import { createStats, accuracy } from "../src/domain/scoring";
 import { evaluateAnswer } from "../src/domain/session";
 import type { Answer, Question } from "../src/domain/types";
 import { getMapById } from "../src/data/maps";
+import { applyRepereMode } from "../src/data/repere";
 
 const mirage = getMapById("mirage")!;
 const stairs = mirage.callouts.find((callout) => callout.name === "Stairs")!;
@@ -87,6 +88,18 @@ describe("answer evaluation", () => {
     expect(result.stats.mistakes).toBe(1);
     expect(result.stats.attempts).toBe(4);
     expect(accuracy(result.stats)).toBe(0.75);
+  });
+
+  it("accepts clicking either zone when duplicate Le repère names are shared", () => {
+    const cache = applyRepereMode(getMapById("cache")!, true);
+    const aSite = cache.callouts.find((callout) => callout.id === "cache-a-site")!;
+    const answer: Answer = { kind: "point", point: { x: 35, y: 80 } };
+    const question: Question = { calloutId: aSite.id, direction: "callout-to-zone" };
+
+    expect(evaluateAnswer(cache, question, answer, createStats()).evaluation.correct).toBe(false);
+    expect(
+      evaluateAnswer(cache, question, answer, createStats(), true).evaluation.correct,
+    ).toBe(true);
   });
 
   it("keeps awarding exactly one point for five consecutive correct answers", () => {

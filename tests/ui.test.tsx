@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { getMapById } from "../src/data/maps";
+import { applyRepereMode } from "../src/data/repere";
 import { generateFixedRound } from "../src/domain/rounds";
 import { findCalloutsAtPoint, pointInZone, zoneBounds, zoneCenter } from "../src/domain/geometry";
 
@@ -225,6 +226,45 @@ describe("classic mode", () => {
     });
     expect(screen.queryByTestId("hint-button")).not.toBeInTheDocument();
     expect(screen.getByTestId("skip-button")).toBeInTheDocument();
+  });
+});
+
+describe("FR PRO mode", () => {
+  it("toggles French callout names in prompts and explore, and accepts them in reverse", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    render(<App />);
+    const toggle = screen.getByTestId("repere-toggle");
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+
+    await act(async () => {
+      fireEvent.click(toggle);
+    });
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+    const stored = JSON.parse(window.localStorage.getItem("cs2-callouts-trainer:v1")!);
+    expect(stored.settings.repere).toBe(true);
+
+    await clickButton("tab-explore");
+    await clickButton("map-mirage");
+    await act(async () => {
+      clickMapAt(53, 63);
+    });
+    expect(screen.getByText("ESCA", { selector: ".result-name" })).toBeInTheDocument();
+
+    const cache = getMapById("cache")!;
+    const round = generateFixedRound(cache, "zone-to-callout", 40, () => 0);
+    const target = applyRepereMode(cache, true).callouts.find(
+      (callout) => callout.id === round[0].calloutId,
+    )!;
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Maps & modes" }));
+    });
+    await clickButton("tab-reverse");
+    await clickButton("map-cache");
+    fireEvent.change(screen.getByTestId("answer-input"), { target: { value: target.name } });
+    await act(async () => {
+      fireEvent.submit(screen.getByTestId("answer-input").closest("form")!);
+    });
+    expect(screen.getByText("Correct")).toBeInTheDocument();
   });
 });
 
