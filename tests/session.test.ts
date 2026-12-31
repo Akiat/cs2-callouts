@@ -92,9 +92,9 @@ describe("answer evaluation", () => {
 
   it("accepts clicking either zone when duplicate FR PRO names are shared", () => {
     const cache = applyRepereMode(getMapById("cache")!, true);
-    const aSite = cache.callouts.find((callout) => callout.id === "cache-fr-c3-a")!;
-    const answer: Answer = { kind: "point", point: { x: 38, y: 82 } };
-    const question: Question = { calloutId: aSite.id, direction: "callout-to-zone" };
+    const aDefault = cache.callouts.find((callout) => callout.id === "cache-a-default")!;
+    const answer: Answer = { kind: "point", point: { x: 32.5, y: 78.5 } };
+    const question: Question = { calloutId: aDefault.id, direction: "callout-to-zone" };
 
     expect(evaluateAnswer(cache, question, answer, createStats()).evaluation.correct).toBe(false);
     expect(

@@ -248,7 +248,7 @@ describe("FR PRO mode", () => {
     await act(async () => {
       clickMapAt(53, 63);
     });
-    expect(screen.getByText("ESCA", { selector: ".result-name" })).toBeInTheDocument();
+    expect(screen.getByText("ESCALIER", { selector: ".result-name" })).toBeInTheDocument();
 
     const cache = getMapById("cache")!;
     const round = generateFixedRound(cache, "zone-to-callout", 40, () => 0);

@@ -10,16 +10,24 @@ function calloutAt(mapId: string, x: number, y: number): string | undefined {
 describe("FR PRO callouts", () => {
   it.each([
     ["dust2", 60, 40, "CORNICHE"],
-    ["dust2", 80, 65, "NBK"],
-    ["dust2", 16.5, 19.5, "DJOKO"],
+    ["dust2", 64, 30, "CORNICHE"],
+    ["dust2", 52, 50, "CORNICHE"],
+    ["dust2", 80, 65, "VODK"],
+    ["dust2", 28, 12.5, "LUCARNE"],
+    ["dust2", 28.7, 19, "FACADE"],
+    ["dust2", 16.5, 19.5, "MAAREK"],
     ["anubis", 39.5, 52.5, "NINJA"],
     ["anubis", 46.5, 59.5, "GRAVITI"],
     ["cache", 20, 74, "CT"],
     ["inferno", 57, 70, "MARÉE BASSE"],
-    ["inferno", 94, 83, "BAC"],
+    ["inferno", 94, 83, "BAC À SABLE"],
+    ["inferno", 65.5, 91, "APPART"],
+    ["mirage", 55, 40, "CORNICHE"],
     ["mirage", 36.5, 41, "ROPZ"],
+    ["mirage", 58, 81, "GET_RIGHT"],
+    ["mirage", 52.6, 81.8, "NINJA"],
     ["mirage", 90.5, 54, "GRILLAGE"],
-    ["nuke", 10.5, 32, "PETITE"],
+    ["nuke", 10.5, 32, "TOXIC"],
     ["nuke", 71.9, 67.8, "DEVICE"],
   ])("%s at (%d, %d) is %s", (mapId, x, y, name) => {
     expect(calloutAt(mapId, x, y)).toBe(name);
@@ -27,18 +35,19 @@ describe("FR PRO callouts", () => {
 
   it("keeps a default callout only where no French one names the area", () => {
     const names = applyRepereMode(getMapById("dust2")!, true).callouts.map((c) => c.name);
-    expect(names).toContain("Mid Doors");
+    expect(names).toContain("B Doors");
     expect(names).not.toContain("Fence");
   });
 
   it("prefers the French callout where a smaller default zone overlaps it", () => {
-    expect(calloutAt("dust2", 51.5, 54)).toBe("CATWALK");
-    expect(calloutAt("dust2", 49.5, 54)).toBe("Palm");
+    expect(calloutAt("nuke", 58.5, 58.6)).toBe("JAUNE");
+    expect(calloutAt("nuke", 55, 57)).toBe("Bridge");
   });
 
   it("does not reuse a French name for an unrelated default area", () => {
-    const callouts = applyRepereMode(getMapById("mirage")!, true).callouts;
-    expect(callouts.find((c) => c.id === "mirage-b")?.name).toBe("B Site");
+    const callouts = applyRepereMode(getMapById("anubis")!, true).callouts;
+    expect(callouts.find((c) => c.name === "PLATEAU")?.id).toBe("anubis-upper-long");
+    expect(callouts.find((c) => c.id === "anubis-a-plat")?.aliases).not.toContain("Plateau");
   });
 
   it("keeps the default list for maps without FR PRO callouts", () => {
