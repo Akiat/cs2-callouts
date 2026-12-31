@@ -649,6 +649,8 @@ export default function App() {
             fixed={fixed}
             explore={explore}
             nextLocked={nextLocked}
+            autoAdvance={persisted.settings.autoAdvance}
+            onAutoAdvanceChange={(autoAdvance) => updateSettings({ autoAdvance })}
             onFixedAnswer={answerFixed}
             onFixedNext={nextFixed}
             onMasteryAnswer={answerMastery}

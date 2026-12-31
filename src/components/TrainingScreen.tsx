@@ -18,6 +18,8 @@ interface TrainingScreenProps {
   fixed: FixedSession | null;
   explore: ExploreState | null;
   nextLocked: boolean;
+  autoAdvance: boolean;
+  onAutoAdvanceChange: (enabled: boolean) => void;
   onFixedAnswer: (answer: Answer) => void;
   onFixedNext: () => void;
   onMasteryAnswer: (answer: Answer) => void;
@@ -36,6 +38,8 @@ function isLastMasteryQuestion(map: MapDef, active: NonNullable<PersistedState["
     masteryProgress(map, "both", new Set()).totalUnits;
 }
 
+const AUTO_ADVANCE_DELAY_MS = 1200;
+
 export function TrainingScreen(props: TrainingScreenProps) {
   const { lang, t } = useI18n();
   const {
@@ -45,6 +49,8 @@ export function TrainingScreen(props: TrainingScreenProps) {
     fixed,
     explore,
     nextLocked,
+    autoAdvance,
+    onAutoAdvanceChange,
     onFixedAnswer,
     onFixedNext,
     onMasteryAnswer,
@@ -58,6 +64,7 @@ export function TrainingScreen(props: TrainingScreenProps) {
   const masteryMap = active ? getMapById(active.mapId) ?? map : map;
   const [typed, setTyped] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const nextHandlerRef = useRef<() => void>(() => {});
 
   const fixedQuestion: Question | null = fixed ? fixed.questions[fixed.index] ?? null : null;
   const masteryQuestion: Question | null = active?.currentQuestion ?? null;
@@ -72,6 +79,7 @@ export function TrainingScreen(props: TrainingScreenProps) {
     mode === "explore" ? "explore" : mode === "mastery" ? (active?.phase ?? "question") : (fixed?.phase ?? "question");
   const evaluation: Evaluation | null =
     mode === "mastery" ? (active?.lastEvaluation ?? null) : (fixed?.lastEvaluation ?? null);
+  nextHandlerRef.current = mode === "mastery" ? onMasteryNext : onFixedNext;
 
   const activeMap = mode === "mastery" ? masteryMap : map;
   const clickDirection = question?.direction === "callout-to-zone";
@@ -96,6 +104,12 @@ export function TrainingScreen(props: TrainingScreenProps) {
       inputRef.current?.focus();
     }
   }, [questionKey, textQuestion, phase]);
+
+  useEffect(() => {
+    if (!autoAdvance || phase !== "feedback" || !evaluation?.correct || nextLocked) return;
+    const timer = window.setTimeout(() => nextHandlerRef.current(), AUTO_ADVANCE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [autoAdvance, phase, evaluation, nextLocked]);
 
   useEffect(() => {
     if (phase !== "feedback") return;
@@ -278,8 +292,24 @@ export function TrainingScreen(props: TrainingScreenProps) {
           <>
             {phase === "question" && (
               <div className="prompt-block">
-                <div className="prompt-tag">
-                  {clickDirection ? t("training.whereIs") : t("training.nameZone")}
+                <div className="prompt-head">
+                  <div className="prompt-tag">
+                    {clickDirection ? t("training.whereIs") : t("training.nameZone")}
+                  </div>
+                  <button
+                    type="button"
+                    className="auto-next-toggle"
+                    role="switch"
+                    aria-checked={autoAdvance}
+                    title={t("training.autoNextHint")}
+                    onClick={() => onAutoAdvanceChange(!autoAdvance)}
+                    data-testid="auto-next-toggle"
+                  >
+                    <span>{t("training.autoNext")}</span>
+                    <span className="auto-next-track" aria-hidden="true">
+                      <span className="auto-next-thumb" />
+                    </span>
+                  </button>
                 </div>
                 {clickDirection ? (
                   <h1 className="prompt-title" data-testid="prompt-name">

@@ -228,6 +228,52 @@ describe("classic mode", () => {
   });
 });
 
+describe("auto advance", () => {
+  it("moves to the next question after a correct answer only when enabled", async () => {
+    vi.useFakeTimers();
+    render(<App />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("map-mirage"));
+    });
+
+    const toggle = screen.getByTestId("auto-next-toggle");
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    await act(async () => {
+      fireEvent.click(toggle);
+    });
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+    const stored = JSON.parse(window.localStorage.getItem("cs2-callouts-trainer:v1")!);
+    expect(stored.settings.autoAdvance).toBe(true);
+
+    const mirage = getMapById("mirage")!;
+    const target = mirage.callouts.find((callout) => callout.name === screen.getByTestId("prompt-name").textContent)!;
+    const point = pointInside(target);
+    await act(async () => {
+      clickMapAt(point.x, point.y);
+    });
+    expect(screen.getByText("In the zone")).toBeInTheDocument();
+    expect(questionText()).toBe("Question 1 / 10");
+
+    await act(async () => {
+      vi.advanceTimersByTime(1199);
+    });
+    expect(questionText()).toBe("Question 1 / 10");
+    await act(async () => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(questionText()).toBe("Question 2 / 10");
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("skip-button"));
+    });
+    expect(screen.getByText("Skipped")).toBeInTheDocument();
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(questionText()).toBe("Question 2 / 10");
+  });
+});
+
 describe("reverse mode", () => {
   it("runs 40 questions, accepts typed answers with Enter and reveals mistakes", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0);

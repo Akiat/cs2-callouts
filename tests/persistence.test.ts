@@ -51,7 +51,7 @@ function sampleState(): PersistedState {
   });
   return {
     version: 1,
-    settings: { lastMapId: "cache", lastMode: "mastery", lastDirection: "both", masteryOrder: "sequential", classicCount: 10, reverseCount: 40, language: "fr", theme: "dark", mapBoard: "dark" },
+    settings: { lastMapId: "cache", lastMode: "mastery", lastDirection: "both", masteryOrder: "sequential", autoAdvance: true, classicCount: 10, reverseCount: 40, language: "fr", theme: "dark", mapBoard: "dark" },
     lifetime: {
       mirage: {
         masteredEver: {
@@ -157,6 +157,7 @@ describe("settings and snapshot persistence", () => {
     expect(loaded?.settings.mapBoard).toBe("light");
     expect(loaded?.settings.lastDirection).toBe("both");
     expect(loaded?.settings.masteryOrder).toBe("mixed");
+    expect(loaded?.settings.autoAdvance).toBe(false);
     expect(loaded?.activeMastery?.direction).toBe("both");
     expect(loaded?.activeMastery?.stats).toEqual({
       attempts: 3,
@@ -170,6 +171,7 @@ describe("settings and snapshot persistence", () => {
   it("defaults to English and falls back to defaults for missing, corrupt, outdated or malformed data", () => {
     const defaults = createDefaultState();
     expect(defaults.settings.language).toBe("en");
+    expect(defaults.settings.autoAdvance).toBe(false);
     expect(defaults.records).toEqual({});
     expect(loadState(memoryStorage())).toEqual(defaults);
     expect(loadState(memoryStorage({ [STORAGE_KEY]: "{oops" }))).toEqual(defaults);
