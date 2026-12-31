@@ -1,27 +1,27 @@
 import type { MapDef } from "../../domain/types";
-import mirageMap from "./mirage";
-import infernoMap from "./inferno";
-import nukeMap from "./nuke";
 import ancientMap from "./ancient";
 import anubisMap from "./anubis";
-import dust2Map from "./dust2";
-import trainMap from "./train";
 import cacheMap from "./cache";
+import dust2Map from "./dust2";
+import infernoMap from "./inferno";
+import mirageMap from "./mirage";
+import nukeMap from "./nuke";
 import overpassMap from "./overpass";
+import trainMap from "./train";
 
 export const maps: readonly MapDef[] = [
-  mirageMap,
-  infernoMap,
-  nukeMap,
   ancientMap,
   anubisMap,
-  dust2Map,
-  trainMap,
   cacheMap,
+  dust2Map,
+  infernoMap,
+  mirageMap,
+  nukeMap,
   overpassMap,
+  trainMap,
 ];
 
-export const DEFAULT_MAP_ID = maps[0].id;
+export const DEFAULT_MAP_ID = mirageMap.id;
 
 export function radarUrl(map: MapDef): string {
   return `${import.meta.env.BASE_URL}${map.radar.src.replace(/^\//, "")}`;

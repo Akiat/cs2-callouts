@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { maps as baseMaps, radarUrl } from "../data/maps";
+import { DEFAULT_MAP_ID, maps as baseMaps, radarUrl } from "../data/maps";
 import { applyRepereMode } from "../data/repere";
 import { masteryProgress } from "../domain/mastery";
 import { getMapRecords, type MapBoardTone, type PersistedState, type QuestionCount } from "../domain/persistence";
@@ -51,7 +51,7 @@ export function MapSelect({
       ? masteryProgress(activeMap, "both", new Set(active.masteredKeys))
       : null;
   const [previewId, setPreviewId] = useState(
-    () => persisted.settings.lastMapId ?? active?.mapId ?? maps[0].id,
+    () => persisted.settings.lastMapId ?? active?.mapId ?? DEFAULT_MAP_ID,
   );
   const previewMap = maps.find((map) => map.id === previewId) ?? maps[0];
   const totalCallouts = maps.reduce((total, map) => total + map.callouts.length, 0);

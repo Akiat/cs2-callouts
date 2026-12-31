@@ -6,15 +6,15 @@ import { zoneBounds } from "../src/domain/geometry";
 import { normalizeAnswer } from "../src/domain/validation";
 
 const EXPECTED_COUNTS: Record<string, number> = {
-  mirage: 53,
-  inferno: 67,
-  nuke: 41,
   ancient: 39,
   anubis: 48,
-  dust2: 51,
-  train: 54,
   cache: 53,
+  dust2: 51,
+  inferno: 67,
+  mirage: 53,
+  nuke: 41,
   overpass: 46,
+  train: 54,
 };
 const ENRICHED_MAPS = new Set(["mirage", "inferno", "nuke", "ancient", "anubis", "dust2", "train", "cache", "overpass"]);
 
@@ -25,7 +25,7 @@ function pngSize(path: string): { width: number; height: number } {
 }
 
 describe("map dataset", () => {
-  it("loads all nine maps and 452 callouts", () => {
+  it("loads all nine maps in alphabetical order and 452 callouts", () => {
     expect(maps.map((map) => map.id)).toEqual(Object.keys(EXPECTED_COUNTS));
     expect(maps.reduce((total, map) => total + map.callouts.length, 0)).toBe(452);
     for (const map of maps) {
