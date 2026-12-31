@@ -35,6 +35,8 @@ export interface Callout {
   zone: Zone;
   description?: LocalizedText;
   note?: string;
+  /** Only names the parts of its zone that no regular callout covers. */
+  fallback?: boolean;
 }
 
 export interface RadarAsset {

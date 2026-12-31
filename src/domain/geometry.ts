@@ -129,7 +129,12 @@ export function distance(a: Point, b: Point): number {
 export function findCalloutsAtPoint(map: MapDef, point: Point): Callout[] {
   return map.callouts
     .filter((callout) => pointInZone(callout.zone, point))
-    .sort((a, b) => zoneArea(a.zone) - zoneArea(b.zone) || distance(zoneCenter(a.zone), point) - distance(zoneCenter(b.zone), point));
+    .sort(
+      (a, b) =>
+        Number(a.fallback ?? false) - Number(b.fallback ?? false) ||
+        zoneArea(a.zone) - zoneArea(b.zone) ||
+        distance(zoneCenter(a.zone), point) - distance(zoneCenter(b.zone), point),
+    );
 }
 
 export function findCalloutAtPoint(map: MapDef, point: Point): Callout | null {

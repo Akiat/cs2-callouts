@@ -90,10 +90,10 @@ describe("answer evaluation", () => {
     expect(accuracy(result.stats)).toBe(0.75);
   });
 
-  it("accepts clicking either zone when duplicate Le repère names are shared", () => {
+  it("accepts clicking either zone when duplicate FR PRO names are shared", () => {
     const cache = applyRepereMode(getMapById("cache")!, true);
-    const aSite = cache.callouts.find((callout) => callout.id === "cache-a-site")!;
-    const answer: Answer = { kind: "point", point: { x: 35, y: 80 } };
+    const aSite = cache.callouts.find((callout) => callout.id === "cache-fr-c3-a")!;
+    const answer: Answer = { kind: "point", point: { x: 38, y: 82 } };
     const question: Question = { calloutId: aSite.id, direction: "callout-to-zone" };
 
     expect(evaluateAnswer(cache, question, answer, createStats()).evaluation.correct).toBe(false);

@@ -1,3 +1,4 @@
+import type { MasterySnapshot } from "./persistence";
 import { pickRandom, type Rng } from "./rounds";
 import type { Direction, MapDef, MasteryDirection, MasteryOrder, MasteryUnit, Question } from "./types";
 
@@ -99,4 +100,24 @@ export function isMasteryComplete(
   masteredKeys: ReadonlySet<string>,
 ): boolean {
   return remainingUnits(map, direction, masteredKeys).length === 0;
+}
+
+/** The FR PRO and default lists hold different callouts, so a saved question may not exist in the active one. */
+export function ensureMasteryQuestion(
+  snapshot: MasterySnapshot,
+  map: MapDef,
+  order: MasteryOrder,
+  rng: Rng = Math.random,
+): MasterySnapshot {
+  const current = snapshot.currentQuestion;
+  if (current && map.callouts.some((callout) => callout.id === current.calloutId)) return snapshot;
+  const mastered = new Set(snapshot.masteredKeys);
+  return {
+    ...snapshot,
+    phase: "question",
+    lastEvaluation: null,
+    currentQuestion:
+      selectMasteryQuestion(map, "both", mastered, snapshot.lastUnitKey, rng, order) ??
+      selectMasteryQuestion(map, "both", new Set(), snapshot.lastUnitKey, rng, order),
+  };
 }

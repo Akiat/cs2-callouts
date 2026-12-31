@@ -1,0 +1,424 @@
+# Le repère — Liste des callouts par map
+
+Callouts français, relus sur les images de DEVIL (onglet « Les call out » du sheet « Entrainement CS »).
+
+- **Maps présentes** : Anubis, Cache, Dust2, Nuke (bas + haut), Inferno, Mirage
+- **Maps absentes du sheet** : Train, Ancient, Overpass
+- **`A / B`** : deux noms pour le même endroit
+- **`(×2)`** : le même nom désigne deux endroits de la map
+- `BP` et les lettres jaunes `A` / `B` marquent les bombsites et ne sont pas listés
+
+## Anubis
+
+- APEX
+- BATTO
+- BLOC / NIKO
+- BOOST
+- BROKY
+- CAGETTE
+- CAISSE *(×2 : mid et main B)*
+- CAMERA
+- CAVE
+- CREVETTE
+- CT
+- DERRIÈRE LA PORTE
+- DONK
+- DUPREEH
+- EGYPTE *(×2)*
+- ESCA
+- FALLEN
+- FOND B
+- FOND MID
+- GAUCHE DROITE
+- GEN ONE
+- GLAIVE
+- GRAVITI
+- GROTTE
+- GRUE
+- HAUTEUR
+- JUNGLE
+- MACDO
+- MAGISK
+- MAIN A
+- MAIN B
+- NAF
+- NINJA
+- NONICK
+- NOOB / ORANGE *(côté A)*
+- ORANGE *(côté B)*
+- PATRICK
+- PHARMACIE
+- PIGEO
+- PILIER
+- PLAGE
+- PLATEAU
+- PONT
+- PORTE
+- RAIN
+- REQUIN
+- ROPZ
+- SOUS-MARIN
+- SPAWN CT
+- SPAWN T
+- STREET
+- TABLE
+- TONNEAU
+- TRIANGLE
+- TWIST
+- XANTARES *(×2 : mid et BP B)*
+
+## Cache
+
+- ACCUEIL
+- ARBRE
+- BOOST
+- BYALI
+- C1
+- C3 *(×2 : BP A et BP B)*
+- CAISSE
+- CAMION
+- CASIER
+- CIMENT
+- CONDUIT
+- CT
+- DEFAULT
+- ECHELLE
+- ESCA
+- FIFFLAREN
+- GARAGE
+- GLAIVE
+- GROS MUR
+- HAPPY
+- HAUTEUR
+- JARDIN
+- JAUNE
+- JW
+- KIO
+- LE I
+- LIGNE FALLEN
+- MAIN A
+- MANIAC
+- NBK
+- PALETTE
+- PASSERELLE
+- PENTE A
+- PICKUP
+- PORTE
+- PUTE
+- QUAD
+- RIGO
+- RIVIÈRE
+- ROOF / TOIT
+- ROOM B
+- ROUGE
+- SCREAM / BOBINE
+- SHROUD
+- SIMPLE
+- SNAX
+- SOUS LE BOOST
+- SPAWN CT
+- SPAWN T
+- TOXIC
+- TRASH / ROBINET
+- TROU
+- VESTIAIRE
+- XT B
+- XT MAIN
+- Z
+
+## Dust2
+
+- ANTI-PALMIER
+- APEX *(×2 : spawn CT et mid)*
+- BCOUR / LOWER
+- BIDON *(×2 : côté B et côté A)*
+- BIG
+- BLEU
+- BOOST *(×2 : bas de la pente B et côté A)*
+- C2
+- CAMION
+- CARRÉ
+- CATWALK
+- CHOPPER
+- COIN PUTE
+- COIN PUTE LOWER
+- CORNICHE
+- COUP D'ÉP
+- CREVETTE
+- CT SPAWN
+- DIGNITAS
+- DJOKO
+- DM
+- DOUBLE CAISSE
+- DUPREEH
+- ÉCHAFAUD
+- ESCA
+- FACADE
+- FOND BP
+- FORUM *(×2 : côté spawn T et côté trou)*
+- FRIBERG
+- GANDALF
+- GET_RIGHT
+- GOOSE
+- GRILLAGE
+- GUARDIAN
+- HAPPY
+- INFO LOWER
+- KANA
+- KENNY
+- KIO
+- KRL
+- LIGNE
+- LIGNE CASSÉ
+- LIGNE ROPZ
+- LONG / GA
+- MAAREK
+- MAGISK
+- NBK
+- PALMIER
+- PEEK GAUTHIER
+- PENTE B
+- PGM
+- RAIN
+- RECOIN *(×2 : corniche et long)*
+- SALADE
+- SAS
+- SHOX
+- SPAWN TERRO
+- TAXIS
+- TOTEM
+- TRASH
+- TROU
+- TUNNEL
+- VAGIN
+- VOITURE *(×2 : BP B et long)*
+- XBOX
+- XT B
+- YEKINDAR
+
+## Nuke (bas)
+
+- ALEX
+- AMANEK
+- ANTI-TOX / DOUBLE
+- BLEU
+- BODYY
+- BOUÉE
+- CONDUIT
+- CUL BP
+- GUARDIAN
+- LABO
+- META
+- NOIR
+- PETITE / TOX
+- POSÉE LIGNE
+- POSÉE PISCINE
+- REGNAM
+- TAZ
+- U
+- XYP9X
+- ZYWOO
+
+## Nuke (haut)
+
+- B1
+- BOOST
+- C1
+- C2
+- CAB
+- CAMERA / SANDWICH
+- CT SPAWN
+- DEVICE
+- DEVIL
+- DJOKO
+- DROP CAMION
+- DROP ESCA
+- DROP RECOIN
+- ECHELLE / BAS-ECHELLE
+- ESCA FER
+- EX6
+- EXT
+- EXT_LOBBY
+- FENWICK
+- GET_RIGHT
+- GLAIVE
+- HS
+- JACKZ
+- JAUNE
+- K4NA
+- LIGNE BAS ECHELLE
+- LOBBY
+- MAC / GARAGE
+- MAJ3R
+- MATEOO
+- MAYO
+- MERGUEZ
+- MICRO / VISU
+- NIKO / COLD
+- OMBRE
+- PASSERELLE
+- PEDRO
+- PEEK AFRO
+- PEEK TOINOU
+- PORTE
+- PURIT
+- RADIO
+- RAIN
+- RAMP
+- ROPZ
+- ROUGE
+- SCREAM
+- SILO
+- SIXER
+- SOL
+- SPINX
+- STARMAC
+- T SPAWN
+- TETRIS
+- TOIT TERRO
+- TROPHÉE
+- VESTIAIRE
+- VODQ
+- VOLCANO
+- ZEUS
+- ZIDANE
+- ZYWOO
+
+## Inferno
+
+- 4 VIVANTS
+- AMANEK
+- APPART CT
+- APPART T
+- ARBRE
+- BAC
+- BALAIS
+- BALCON *(×2 : côté mid et côté bac)*
+- BANANE
+- BISTOU
+- BLAZE
+- BOBINE
+- BOIS
+- BOOMBL4
+- BOOST
+- C1 *(×2 : BP B et BP A)*
+- C2
+- C3
+- C4
+- CAJIB
+- CAMION *(×2 : spawn CT et côté A)*
+- CENTRALE
+- CIMENT / RIGO
+- CIMETIÈRE
+- COIN PUTE
+- COLDZERA
+- CT
+- CUISINE
+- CURE
+- DEVICE
+- ESCA
+- EX6
+- FLIC FLAC / DEFAULT
+- FOND BANANE
+- FOND BP
+- FOND MID
+- FONTAINE
+- HAPPY
+- HUNTER
+- JARDIN
+- JAUNE / PISCINE
+- JESUS
+- KIO
+- LAMBERT
+- LEGUME
+- LIBRAIRIE / BIBLI
+- M2
+- MARÉE BASSE
+- MARÉE HAUTE
+- MURET
+- NBK
+- NIKO
+- NOIR
+- P1
+- P2
+- PALETTE
+- PAVE
+- PILIER *(BP B)*
+- PILIER / PORCHE *(côté A)*
+- PLAINE
+- PONT
+- POT DE FLEUR
+- RACINE
+- RADIO
+- RIVIÈRE
+- ROPZ
+- RPK
+- RUINE
+- SHOX *(×2 : banane et BP A)*
+- SPAWN CT
+- SPAWN T
+- SPEEDWAY
+- SPINX
+- SUR LE B
+- T / MID
+- TRANS
+- VINO
+- VODK
+- VODQ
+- VOITURE
+
+## Mirage
+
+- ANTI-GET_RIGHT
+- APEX
+- APPART
+- AREA
+- B *(appart B)*
+- BANC *(×2 : mid et côté A)*
+- BIDON
+- C2 / SANDWICH
+- CAISSE *(×2 : kitchen et fond mid)*
+- CAMION *(×2 : BP B et spawn CT)*
+- CATWALK
+- CHAISE
+- CON
+- CORN
+- CUISINE
+- CUVETTE
+- DEUXIÈME (FENÊTRE)
+- ESCA
+- FENÊTRE
+- FLIC FLAC
+- FOND B
+- FOND MID
+- FRIBERG
+- GRILLAGE
+- HS
+- JUNGLE
+- KITCHEN
+- L *(sortie de kitchen vers le B)*
+- MISSILE
+- NIKO
+- NINJA
+- P2
+- PENTE A
+- PIGEO
+- POT DE FLEUR
+- POUBELLE *(×2 : BP B et spawn T)*
+- PREMIÈRE (FENÊTRE)
+- ROBINET
+- ROPZ
+- RPK
+- SAUT
+- SMITHZZ
+- SPAWN CT
+- SPAWN T
+- SPINX
+- TACO
+- TAZ
+- TETRIS / C1
+- TICKET
+- TROU *(absent de l'image, noté à côté dans le sheet ; map à confirmer)*
+- TWIST
+- UNDER
+- XANTARES

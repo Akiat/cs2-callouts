@@ -7,7 +7,12 @@ import { TrainingScreen } from "./components/TrainingScreen";
 import { DEFAULT_MAP_ID, getMapById, maps } from "./data/maps";
 import { applyRepereMode } from "./data/repere";
 import { findCalloutsAtPoint } from "./domain/geometry";
-import { masteryProgress, selectMasteryQuestion, unitKey } from "./domain/mastery";
+import {
+  ensureMasteryQuestion,
+  masteryProgress,
+  selectMasteryQuestion,
+  unitKey,
+} from "./domain/mastery";
 import {
   browserStorage,
   createEmptyMasterySnapshot,
@@ -22,7 +27,7 @@ import {
 import { CLASSIC_ROUND_SIZE, REVERSE_ROUND_SIZE, generateFixedRound } from "./domain/rounds";
 import { createStats } from "./domain/scoring";
 import { evaluateAnswer } from "./domain/session";
-import type { Answer, Direction, Point, TrainingMode } from "./domain/types";
+import type { Answer, Direction, MapDef, Point, TrainingMode } from "./domain/types";
 import "./styles/app.css";
 import "./styles/theme-dark.css";
 import { LanguageContext, translate, type Language } from "./i18n";
@@ -119,29 +124,47 @@ export default function App() {
     updateSettings({ theme: nextMode, mapBoard: nextMode });
   }
 
+  function resolveMap(
+    mapId: string,
+    repere: boolean = persisted.settings.repere,
+  ): MapDef | undefined {
+    const base = getMapById(mapId);
+    return base ? applyRepereMode(base, repere) : undefined;
+  }
+
   function handleRepereChange(enabled: boolean) {
-    updateSettings({ repere: enabled });
-    if (mode !== "explore") return;
+    setPersisted((prev) => {
+      const active = prev.activeMastery;
+      const masteryMap = active ? resolveMap(active.mapId, enabled) : undefined;
+      return {
+        ...prev,
+        settings: { ...prev.settings, repere: enabled },
+        activeMastery:
+          active && masteryMap
+            ? ensureMasteryQuestion(active, masteryMap, prev.settings.masteryOrder)
+            : active,
+      };
+    });
+
+    if (fixed && resolveMap(fixed.mapId, enabled) !== resolveMap(fixed.mapId)) {
+      startMode(fixed.mode, fixed.mapId, enabled);
+      return;
+    }
+
     setExplore((prev) => {
-      if (!prev) return prev;
-      const base = getMapById(prev.mapId);
-      if (!base) return prev;
-      const nextMap = applyRepereMode(base, enabled);
-      const names = new Map(nextMap.callouts.map((callout) => [callout.id, callout.name]));
+      const map = prev ? resolveMap(prev.mapId, enabled) : undefined;
+      if (!prev || !map) return prev;
+      const names = new Map(map.callouts.map((callout) => [callout.id, callout.name]));
+      const primary = prev.result ? findCalloutsAtPoint(map, prev.result.point)[0] ?? null : null;
       return {
         ...prev,
         result: prev.result
-          ? {
-              ...prev.result,
-              label: prev.result.primaryId
-                ? names.get(prev.result.primaryId) ?? prev.result.label
-                : prev.result.label,
-            }
+          ? { ...prev.result, primaryId: primary?.id ?? null, label: primary?.name ?? null }
           : null,
-        history: prev.history.map((entry) => ({
-          ...entry,
-          name: names.get(entry.id) ?? entry.name,
-        })),
+        history: prev.history.flatMap((entry) => {
+          const name = names.get(entry.id);
+          return name ? [{ ...entry, name }] : [];
+        }),
       };
     });
   }
@@ -162,8 +185,12 @@ export default function App() {
     }, 1500);
   }
 
-  function startMode(nextMode: TrainingMode, mapId: string) {
-    const map = getMapById(mapId) ?? maps[0];
+  function startMode(
+    nextMode: TrainingMode,
+    mapId: string,
+    repere: boolean = persisted.settings.repere,
+  ) {
+    const map = resolveMap(mapId, repere) ?? applyRepereMode(maps[0], repere);
     const existing = persisted.activeMastery;
     const resumeMastery = nextMode === "mastery" && existing !== null && existing.mapId === map.id;
 
@@ -193,6 +220,17 @@ export default function App() {
           ...prev,
           settings,
           activeMastery: createEmptyMasterySnapshot(map.id, first),
+        };
+      }
+      if (nextMode === "mastery" && prev.activeMastery) {
+        return {
+          ...prev,
+          settings,
+          activeMastery: ensureMasteryQuestion(
+            prev.activeMastery,
+            map,
+            prev.settings.masteryOrder,
+          ),
         };
       }
       return { ...prev, settings };
@@ -235,10 +273,9 @@ export default function App() {
 
   function answerFixed(answer: Answer) {
     if (!fixed || fixed.phase !== "question") return;
-    const baseMap = getMapById(fixed.mapId);
+    const map = resolveMap(fixed.mapId);
     const current = fixed.questions[fixed.index];
-    if (!baseMap || !current) return;
-    const map = applyRepereMode(baseMap, persisted.settings.repere);
+    if (!map || !current) return;
     const result = evaluateAnswer(
       map,
       current,
@@ -278,9 +315,8 @@ export default function App() {
   function answerMastery(answer: Answer) {
     const current = persisted.activeMastery;
     if (!current || current.phase !== "question" || !current.currentQuestion) return;
-    const baseMap = getMapById(current.mapId);
-    if (!baseMap) return;
-    const map = applyRepereMode(baseMap, persisted.settings.repere);
+    const map = resolveMap(current.mapId);
+    if (!map) return;
     const question = current.currentQuestion;
     const result = evaluateAnswer(
       map,
@@ -308,7 +344,7 @@ export default function App() {
   function nextMastery() {
     const current = persisted.activeMastery;
     if (!current || current.phase !== "feedback") return;
-    const map = getMapById(current.mapId);
+    const map = resolveMap(current.mapId);
     if (!map) return;
     const mastered = new Set(current.masteredKeys);
     const nextQuestion = selectMasteryQuestion(
@@ -355,9 +391,8 @@ export default function App() {
   function explorePoint(point: Point) {
     setExplore((prev) => {
       if (!prev) return prev;
-      const base = getMapById(prev.mapId);
-      if (!base) return prev;
-      const map = applyRepereMode(base, persisted.settings.repere);
+      const map = resolveMap(prev.mapId);
+      if (!map) return prev;
       const primary = findCalloutsAtPoint(map, point)[0] ?? null;
       const history = primary
         ? [{ id: primary.id, name: primary.name }, ...prev.history.filter((entry) => entry.id !== primary.id)].slice(0, 5)
@@ -386,7 +421,7 @@ export default function App() {
     if (mode === "mastery") {
       const current = persisted.activeMastery;
       if (!current) return;
-      const map = getMapById(current.mapId);
+      const map = resolveMap(current.mapId);
       if (!map) return;
       if (!window.confirm(translate(language, "training.resetMasteryConfirm"))) return;
       const first = selectMasteryQuestion(
@@ -484,7 +519,8 @@ export default function App() {
         explore?.mapId ??
         persisted.settings.lastMapId ??
         DEFAULT_MAP_ID;
-  const currentMap = applyRepereMode(getMapById(currentMapId) ?? maps[0], persisted.settings.repere);
+  const currentMap =
+    resolveMap(currentMapId) ?? applyRepereMode(maps[0], persisted.settings.repere);
   const trainingReady = view === "training" && (mode === "explore" ? explore !== null : mode === "mastery" ? persisted.activeMastery !== null : fixed !== null);
   const mobileTitle =
     view === "records"

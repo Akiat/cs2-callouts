@@ -1,4 +1,5 @@
 import { maps } from "../data/maps";
+import { applyRepereMode } from "../data/repere";
 import { getMapRecords, RECORD_MODES, type PersistedState } from "../domain/persistence";
 import { formatDuration } from "../domain/scoring";
 import { useI18n } from "../i18n";
@@ -20,7 +21,8 @@ export function RecordsScreen({ persisted }: RecordsScreenProps) {
       </header>
 
       <section className="records-grid" aria-label={t("records.title")}>
-        {maps.map((map) => {
+        {maps.map((baseMap) => {
+          const map = applyRepereMode(baseMap, persisted.settings.repere);
           const records = getMapRecords(persisted, map.id);
           return (
             <article className="record-card" key={map.id} data-testid={`record-card-${map.id}`}>

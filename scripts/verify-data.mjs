@@ -188,29 +188,40 @@ const expectedTotal = Object.values(expectedCounts).reduce((sum, count) => sum +
 if (totalCallouts !== expectedTotal) errors.push(`Expected ${expectedTotal} callouts in total, got ${totalCallouts}`);
 if (files.length !== 9) errors.push(`Expected 9 map files, got ${files.length}`);
 
-const { REPERE_CALLOUTS } = await import(pathToFileURL(join(root, "src/data/repere.ts")).href);
-let repereMapped = 0;
+const { REPERE_CALLOUTS, REPERE_FALLBACKS } = await import(pathToFileURL(join(root, "src/data/repere.ts")).href);
+let repereTotal = 0;
+let fallbackTotal = 0;
 for (const [mapId, entries] of Object.entries(REPERE_CALLOUTS)) {
   const map = mapsById.get(mapId);
   if (!map) {
-    errors.push(`Le repère: unknown map ${mapId}`);
+    errors.push(`FR PRO: unknown map ${mapId}`);
     continue;
   }
-  const ids = new Set(map.callouts.map((callout) => callout.id));
-  for (const [calloutId, entry] of Object.entries(entries)) {
-    if (!ids.has(calloutId)) {
-      errors.push(`Le repère: unknown callout ${mapId}/${calloutId}`);
-      continue;
+  const baseIds = new Set(map.callouts.map((callout) => callout.id));
+  const ids = new Set();
+  for (const entry of entries) {
+    const label = `FR PRO: ${mapId}/${entry.id}`;
+    repereTotal += 1;
+    if (ids.has(entry.id)) errors.push(`${label}: duplicate id`);
+    ids.add(entry.id);
+    if (!normalize(entry.name)) errors.push(`${label}: empty name`);
+    if ((entry.aliases ?? []).some((alias) => !normalize(alias))) errors.push(`${label}: empty alias`);
+    if (!baseIds.has(entry.id)) {
+      if (!entry.id.startsWith(`${mapId}-fr-`)) errors.push(`${label}: unknown base callout`);
+      if (!entry.zone) errors.push(`${label}: missing zone`);
     }
-    repereMapped += 1;
-    if (typeof entry?.name !== "string" || !normalize(entry.name)) {
-      errors.push(`Le repère: empty name for ${mapId}/${calloutId}`);
+    if (!entry.zone) continue;
+    const bounds = pointsBounds(zonePoints(entry.zone));
+    if (!bounds || !(bounds.right > bounds.left) || !(bounds.bottom > bounds.top)) {
+      errors.push(`${label}: empty zone`);
+    } else if (bounds.left < 0 || bounds.top < 0 || bounds.right > 100 || bounds.bottom > 100) {
+      errors.push(`${label}: zone outside map bounds ${JSON.stringify(bounds)}`);
     }
-    for (const alias of entry.aliases ?? []) {
-      if (typeof alias !== "string" || !normalize(alias)) {
-        errors.push(`Le repère: empty alias for ${mapId}/${calloutId}`);
-      }
-    }
+  }
+  for (const { id } of REPERE_FALLBACKS[mapId] ?? []) {
+    fallbackTotal += 1;
+    if (!baseIds.has(id)) errors.push(`FR PRO: ${id}: unknown fallback callout`);
+    if (ids.has(id)) errors.push(`FR PRO: ${id}: fallback already has a French callout`);
   }
 }
 
@@ -221,4 +232,4 @@ if (errors.length > 0) {
 }
 console.log(`Data OK: ${files.length} maps, ${totalCallouts} callouts, ${files.length} local radars.`);
 console.log("Polygons, aliases and bilingual descriptions verified.");
-console.log(`Le repère mapping verified: ${repereMapped} callouts mapped.`);
+console.log(`FR PRO list verified: ${repereTotal} French callouts, ${fallbackTotal} default ones kept.`);

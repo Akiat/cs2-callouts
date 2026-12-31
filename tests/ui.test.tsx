@@ -266,6 +266,24 @@ describe("FR PRO mode", () => {
     });
     expect(screen.getByText("Correct")).toBeInTheDocument();
   });
+
+  it.each(["classic", "mastery"])("keeps a playable question when toggled during a %s session", async (mode) => {
+    // Starts on the last default callout, which has no FR PRO counterpart.
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999);
+    render(<App />);
+    await clickButton(`tab-${mode}`);
+    await clickButton("map-nuke");
+    random.mockReturnValue(0);
+    const names = applyRepereMode(getMapById("nuke")!, true).callouts.map((c) => c.name);
+
+    await clickButton("repere-toggle");
+    expect(names).toContain(screen.getByTestId("prompt-name").textContent);
+
+    await act(async () => {
+      clickMapAt(1, 99);
+    });
+    expect(screen.getByText("Wrong zone")).toBeInTheDocument();
+  });
 });
 
 describe("auto advance", () => {
