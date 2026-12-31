@@ -108,7 +108,7 @@ function matchesAnotherCallout(
   );
   return callouts.some((entry) => {
     if (entry.id === target.id) return false;
-    return [entry.name, ...entry.aliases].some((candidate) => {
+    return [entry.name, ...entry.aliases, ...(entry.spellings ?? [])].some((candidate) => {
       if (targetNames.has(normalizeAnswer(candidate))) return false;
       return formsMatch(input, answerForms(candidate));
     });
@@ -141,6 +141,10 @@ export function validateTextAnswer(
     if (formsMatch(input, answerForms(alias))) {
       return { correct: true, matchedAlias: alias };
     }
+  }
+
+  if (callout.spellings?.some((spelling) => formsMatch(input, answerForms(spelling)))) {
+    return { correct: true };
   }
 
   if (!matchesAnotherCallout(input, callout, callouts)) {

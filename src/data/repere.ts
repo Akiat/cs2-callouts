@@ -663,6 +663,87 @@ export const REPERE_FALLBACKS: Record<string, readonly RepereFallback[]> = {
   ],
 };
 
+/** Other ways to type a French callout name or alias, beyond what accent and typo tolerance already accepts. */
+export const FRENCH_SPELLINGS: Readonly<Record<string, readonly string[]>> = {
+  "4 VIVANTS": ["QUATRE VIVANTS"],
+  "ANTI-GET_RIGHT": ["ANTI GTR"],
+  "ANTI-TOX": ["ANTI TOXIC", "ANTI TOXIQUE"],
+  APPART: ["APPARTEMENT"],
+  "APPART B": ["APPARTEMENT B"],
+  "APPART CT": ["APPARTEMENT CT"],
+  "APPART T": ["APPARTEMENT T"],
+  BATTO: ["BATEAU"],
+  BODYY: ["BODY"],
+  BOOMBL4: ["BOOMBLA", "BOMBLA"],
+  "BP A": ["SITE A", "A SITE"],
+  "BP B": ["SITE B", "B SITE"],
+  CAJIB: ["CAGIBI", "CAJIBI"],
+  COLDZERA: ["COLD"],
+  CON: ["CONNECTOR", "CONNECTEUR"],
+  "COUP D'ÉP": ["COUP D'ÉPAULE"],
+  "CT SPAWN": ["SPAWN CT"],
+  "DEUXIÈME FENÊTRE": ["2E FENÊTRE", "2EME FENÊTRE"],
+  DEVICE: ["DEV1CE"],
+  DJOKO: ["JOKO", "DJOKOVIC"],
+  "DROP ESCA": ["DROP ESCALIER"],
+  DUPREEH: ["DUPRE"],
+  ESCA: ["ESCALIER"],
+  ESCALIER: ["ESCA"],
+  "ESCA FER": ["ESCALIER FER", "ESCALIER EN FER"],
+  "ESCA T": ["ESCALIER T"],
+  EX6: ["EXSIX"],
+  EXT: ["XT", "EXTE", "EXTÉRIEUR"],
+  "EXTE B": ["EXT B", "EXTÉRIEUR B"],
+  EXT_LOBBY: ["XT LOBBY", "EXTE LOBBY", "EXTÉRIEUR LOBBY"],
+  FIVE: ["5"],
+  "GEN ONE": ["GEN 1"],
+  GET_RIGHT: ["GTR"],
+  HS: ["HEADSHOT"],
+  JACKZ: ["JACK", "JACKS"],
+  K4NA: ["KANA"],
+  KANA: ["K4NA"],
+  KIO: ["KIOSHI", "KIOSHIMA"],
+  MAAREK: ["MARECK"],
+  MACDO: ["MCDO", "MCDONALD"],
+  MAJ3R: ["MAJER", "MAJOR"],
+  MATEOO: ["MATTEO", "MATHEO"],
+  MID2: ["SECOND MID", "2ND MID"],
+  NIKO: ["NICO"],
+  "PEEK AFRO": ["PICK AFRO", "PIC AFRO"],
+  "PEEK GAUTHIER": ["PICK GAUTHIER", "PIC GAUTHIER"],
+  "PEEK TOINOU": ["PICK TOINOU", "PIC TOINOU"],
+  PIGEO: ["PIGEOT", "PIGEONNIER"],
+  "PREMIÈRE FENÊTRE": ["1RE FENÊTRE", "1ERE FENÊTRE"],
+  RIGO: ["RIGON"],
+  ROPZ: ["ROPS"],
+  SHOX: ["CHOX", "SHOCKS"],
+  SIMPLE: ["S1MPLE"],
+  SIXER: ["SIXR"],
+  SMITHZZ: ["SMITH", "SMITZ"],
+  SNAX: ["SNACK", "SNAK"],
+  "SPAWN CT": ["CT SPAWN"],
+  "SPAWN T": ["T SPAWN", "SPAWN TERRO"],
+  SPINX: ["SPHINX", "SPINKS"],
+  "T SPAWN": ["SPAWN T", "SPAWN TERRO"],
+  "TOIT TERRO": ["TOIT T"],
+  TOXIC: ["TOXIQUE"],
+  TRANS: ["TRANSFERT"],
+  TRANSFERT: ["TRANS"],
+  UNDER: ["UNDERPASS"],
+  UZZZIII: ["UZI", "UZZI"],
+  VODK: ["VODKA"],
+  VODQ: ["VODKU"],
+  "XT B": ["EXT B", "EXTE B", "EXTÉRIEUR B"],
+  "XT MAIN": ["EXT MAIN", "EXTE MAIN", "EXTÉRIEUR MAIN"],
+  XYP9X: ["XYP", "XYPX"],
+  YEKINDAR: ["YEKI"],
+  ZYWOO: ["ZYWO", "ZIWO", "ZIWOU"],
+};
+
+function spellingsOf(name: string, aliases: readonly string[] = []): string[] {
+  return [name, ...aliases].flatMap((entry) => FRENCH_SPELLINGS[entry] ?? []);
+}
+
 function toCallout(entry: RepereCallout, base: Callout | undefined): Callout {
   const zone = entry.zone ?? base?.zone;
   if (!zone) throw new Error(`Missing zone for FR PRO callout: ${entry.id}`);
@@ -670,6 +751,7 @@ function toCallout(entry: RepereCallout, base: Callout | undefined): Callout {
     id: entry.id,
     name: entry.name,
     aliases: entry.aliases ?? [],
+    spellings: spellingsOf(entry.name, entry.aliases),
     zone,
     description: base?.description,
   };
@@ -678,7 +760,16 @@ function toCallout(entry: RepereCallout, base: Callout | undefined): Callout {
 /** A French name wins over the same default name, which would otherwise be accepted for two unrelated areas. */
 function toFallback(entry: RepereFallback, base: Callout, takenNames: ReadonlySet<string>): Callout {
   const zone = entry.zone ?? base.zone;
-  if (entry.name) return { ...base, name: entry.name, aliases: entry.aliases ?? [], zone, fallback: true };
+  if (entry.name) {
+    return {
+      ...base,
+      name: entry.name,
+      aliases: entry.aliases ?? [],
+      spellings: spellingsOf(entry.name, entry.aliases),
+      zone,
+      fallback: true,
+    };
+  }
   const [name = base.name, ...aliases] = [base.name, ...base.aliases].filter(
     (candidate) => !takenNames.has(candidate.toUpperCase()),
   );

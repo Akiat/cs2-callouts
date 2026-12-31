@@ -32,6 +32,8 @@ export interface Callout {
   id: string;
   name: string;
   aliases: readonly string[];
+  /** Accepted when typed, but never displayed as another name. */
+  spellings?: readonly string[];
   zone: Zone;
   description?: LocalizedText;
   note?: string;

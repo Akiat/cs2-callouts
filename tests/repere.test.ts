@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { getMapById } from "../src/data/maps";
-import { applyRepereMode } from "../src/data/repere";
+import { applyRepereMode, FRENCH_SPELLINGS, REPERE_CALLOUTS } from "../src/data/repere";
 import { findCalloutsAtPoint } from "../src/domain/geometry";
+import { normalizeAnswer, validateTextAnswer } from "../src/domain/validation";
 
 function calloutAt(mapId: string, x: number, y: number): string | undefined {
   return findCalloutsAtPoint(applyRepereMode(getMapById(mapId)!, true), { x, y })[0]?.name;
@@ -48,6 +49,42 @@ describe("FR PRO callouts", () => {
     const callouts = applyRepereMode(getMapById("anubis")!, true).callouts;
     expect(callouts.find((c) => c.name === "PLATEAU")?.id).toBe("anubis-upper-long");
     expect(callouts.find((c) => c.id === "anubis-a-plat")?.aliases).not.toContain("Plateau");
+  });
+
+  it.each([
+    ["dust2", "VODK", "vodka"],
+    ["nuke", "GET_RIGHT", "gtr"],
+    ["nuke", "MAJ3R", "major"],
+    ["mirage", "UZZZIII", "uzi"],
+  ])("%s: %s can be typed %s", (mapId, name, typed) => {
+    const { callouts } = applyRepereMode(getMapById(mapId)!, true);
+    const target = callouts.find((c) => c.name === name)!;
+    expect(validateTextAnswer(target, typed, callouts).correct).toBe(true);
+    expect(target.aliases.map(normalizeAnswer)).not.toContain(typed);
+  });
+
+  it("never accepts a spelling that names another callout of the same map", () => {
+    const clashes = Object.keys(REPERE_CALLOUTS).flatMap((mapId) => {
+      const { callouts } = applyRepereMode(getMapById(mapId)!, true);
+      const names = (c: (typeof callouts)[number]) => [c.name, ...c.aliases].map(normalizeAnswer);
+      return callouts.flatMap((c) =>
+        (c.spellings ?? []).flatMap((spelling) =>
+          callouts
+            .filter((other) => !names(other).some((name) => names(c).includes(name)))
+            .filter((other) => [...names(other), ...(other.spellings ?? []).map(normalizeAnswer)].includes(normalizeAnswer(spelling)))
+            .map((other) => `${mapId}: ${spelling} (${c.name} / ${other.name})`),
+        ),
+      );
+    });
+    expect(clashes).toEqual([]);
+  });
+
+  it("only lists spellings for names in use", () => {
+    const used = new Set(
+      Object.values(REPERE_CALLOUTS).flatMap((entries) => entries.flatMap((e) => [e.name, ...(e.aliases ?? [])])),
+    );
+    const unused = Object.keys(FRENCH_SPELLINGS).filter((name) => !used.has(name) && !name.startsWith("BP "));
+    expect(unused).toEqual([]);
   });
 
   it("keeps the default list for maps without FR PRO callouts", () => {
